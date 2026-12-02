@@ -1626,7 +1626,7 @@ document.addEventListener("click",e=>{
       const isAcelerador = item.id === "f50f72a5-dc27-4358-b8f9-9451a2f60d4c";
 
       if (!tem && isAcelerador) {
-        const precoOferta = "R$ 47,00"; // <-- altere aqui para o valor exato da sua oferta
+        const precoOferta = "R$ 27,00";
         const urlCheckout = (item.purchaseUrl && item.purchaseUrl !== "#") ? item.purchaseUrl : "";
         openModal(`<button class="x" data-act="closem">${ic("x")}</button>
           <span class="tag" style="margin-bottom:10px">${ic("crown")} Oferta Especial para Alunos</span>
@@ -1711,31 +1711,31 @@ document.addEventListener("click",e=>{
     }
     case "downsell_acelerador": {
       const item = (ACCESS_CONFIG.offers || []).find(o => o.id === "f50f72a5-dc27-4358-b8f9-9451a2f60d4c");
-      const precoDownsell = "R$ 27,00"; // <-- ajuste aqui para o valor do downsell
-      const urlDownsell = item?.downsellUrl || item?.purchaseUrl || ""; // <-- ou cole seu link direto entre aspas
+      const precoDownsell = "R$ 13,50";
+      const urlDownsell = item?.downsellUrl || item?.purchaseUrl || ""; // <-- ou cole o link do checkout de R$ 13,50 entre aspas
       openModal(`<button class="x" data-act="closem">${ic("x")}</button>
-        <span class="tag" style="margin-bottom:10px">Condição Especial · Última Chance</span>
-        <h3 class="gold">Espere! Não vá embora sem isso</h3>
-        <p class="s">Entendemos que agora você prefira economizar, então liberamos uma condição reduzida para você destravar seus primeiros clientes hoje mesmo.</p>
+        <span class="tag" style="margin-bottom:10px">🔥 50% OFF LIBERADO · ÚLTIMA CHANCE</span>
+        <h3 class="gold">Espere! Pegue com 50% de Desconto</h3>
+        <p class="s">Como você já é aluno da MM Academy, liberamos <b>50% OFF imediato</b> para você não ficar de fora e fechar seus primeiros clientes ainda esta semana.</p>
 
         <div class="download-guide" style="margin:12px 0;text-align:left">
-          <b style="color:var(--g1);margin-bottom:8px">Mesmo com desconto, você garante:</b>
+          <b style="color:var(--g1);margin-bottom:8px">Você leva o pacote completo pela metade do preço:</b>
           <ul style="list-style:none;display:flex;flex-direction:column;gap:8px;font-size:13px;color:var(--text);margin:0;padding:0">
             <li>✅ <b>Scripts de abordagem</b> prontos para fechar rápido</li>
             <li>✅ <b>Plano prático de 7 dias</b> para buscar os primeiros serviços</li>
-            <li>✅ <b>Acesso imediato</b> direto aqui na sua Área VIP</li>
+            <li>✅ <b>Acesso imediato e vitalício</b> direto na Área VIP</li>
           </ul>
         </div>
 
         <div class="result" style="padding:14px;margin:14px 0">
-          <small>Valor promocional de downsell</small>
+          <small>De <s style="opacity:.65">R$ 27,00</s> por apenas (50% OFF)</small>
           <div class="v gold" style="font-size:40px">${esc(precoDownsell)}</div>
-          <span style="font-size:12px;color:var(--muted)">Oferta válida somente nesta janela</span>
+          <span style="font-size:12px;color:var(--muted)">Desconto único válido somente nesta janela</span>
         </div>
 
         <div style="display:flex;flex-direction:column;gap:8px">
-          ${urlDownsell && urlDownsell !== "#" ? `<a class="btn" href="${esc(urlDownsell)}" target="_blank" rel="noopener" style="text-decoration:none">Quero aproveitar o desconto ${ic("chev")}</a>` : ""}
-          <button type="button" class="btn ghost sm" data-act="closem" style="width:100%;color:var(--muted)">Fechar sem desconto</button>
+          ${urlDownsell && urlDownsell !== "#" ? `<a class="btn" href="${esc(urlDownsell)}" target="_blank" rel="noopener" style="text-decoration:none">Aproveitar 50% OFF agora ${ic("chev")}</a>` : ""}
+          <button type="button" class="btn ghost sm" data-act="closem" style="width:100%;color:var(--muted)">Não quero o desconto, fechar</button>
         </div>`);
       break;
     }
