@@ -1024,9 +1024,9 @@ function vipHTML(){
         ` : `
           <div class="vip-locked-box">
             <p>${esc(copyPadrao)}</p>
-            ${item.purchaseUrl && item.purchaseUrl !== "#" ? `<a class="btn" href="${esc(item.purchaseUrl)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">
-              ${isPtBr ? "Garantir pacote" : "Comprar agora"} ${ic("chev")}
-            </a>` : ""}
+            ${item.purchaseUrl && item.purchaseUrl !== "#" ? `<button type="button" class="btn" data-act="vipcard" data-id="${esc(item.id)}">
+              ${isPtBr ? "Garantir pacote" : "Ver oferta e benefícios"} ${ic("chev")}
+            </button>` : ""}
           </div>
         `}
       </div>
@@ -1624,6 +1624,39 @@ document.addEventListener("click",e=>{
       const tem = temAcessoProduto(item.id) || temAcessoProduto(item.name);
       const isPtBr = item.id === "pacote-atualizacoes-ptbr";
       const isAcelerador = item.id === "f50f72a5-dc27-4358-b8f9-9451a2f60d4c";
+
+      if (!tem && isAcelerador) {
+        const precoOferta = "R$ 47,00"; // <-- altere aqui para o valor exato da sua oferta
+        const urlCheckout = (item.purchaseUrl && item.purchaseUrl !== "#") ? item.purchaseUrl : "";
+        openModal(`<button class="x" data-act="closem">${ic("x")}</button>
+          <span class="tag" style="margin-bottom:10px">${ic("crown")} Oferta Especial para Alunos</span>
+          <h3 class="gold">Acelerador de Primeiros Clientes</h3>
+          <p class="s">O guia prático para fechar seus primeiros serviços de Martelinho de Ouro rápido, mesmo começando do zero e sem oficina.</p>
+
+          <div class="download-guide" style="margin:12px 0;text-align:left">
+            <b style="color:var(--g1);margin-bottom:8px">O que você vai receber na hora:</b>
+            <ul style="list-style:none;display:flex;flex-direction:column;gap:8px;font-size:13px;color:var(--text);margin:0;padding:0">
+              <li>✅ <b>Scripts prontos de abordagem</b> para WhatsApp e redes sociais</li>
+              <li>✅ <b>Plano de ação de 7 dias</b> para conseguir os primeiros clientes</li>
+              <li>✅ <b>Como fechar parcerias</b> com lojas de seminovos e lava-jatos</li>
+              <li>✅ <b>Checklist de atendimento e orçamento</b> que passa autoridade</li>
+              <li>✅ <b>Acesso imediato e vitalício</b> direto aqui na Área VIP</li>
+            </ul>
+          </div>
+
+          <div class="result" style="padding:14px;margin:14px 0">
+            <small>Investimento único · Acesso imediato</small>
+            <div class="v gold" style="font-size:40px">${esc(precoOferta)}</div>
+            <span style="font-size:12px;color:var(--muted)">Liberação automática no seu e-mail após o pagamento</span>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:8px">
+            ${urlCheckout ? `<a class="btn" href="${esc(urlCheckout)}" target="_blank" rel="noopener" style="text-decoration:none">Sim, aceitar oferta agora ${ic("chev")}</a>` : ""}
+            <button type="button" class="btn ghost sm" data-act="downsell_acelerador" style="width:100%;color:var(--muted)">Não, obrigado (recusar oferta)</button>
+          </div>`);
+        break;
+      }
+
       const copyTexto = tem
         ? (item.conteudo || "Seu acesso está garantido por aqui.")
         : (item.copyLocked || (isPtBr
@@ -1674,6 +1707,36 @@ document.addEventListener("click",e=>{
     case "closelangnotice": {
       if(state.email) store.set("u:"+state.email+":hideLangNotice",true);
       $("#langNoticeBox")?.remove();
+      break;
+    }
+    case "downsell_acelerador": {
+      const item = (ACCESS_CONFIG.offers || []).find(o => o.id === "f50f72a5-dc27-4358-b8f9-9451a2f60d4c");
+      const precoDownsell = "R$ 27,00"; // <-- ajuste aqui para o valor do downsell
+      const urlDownsell = item?.downsellUrl || item?.purchaseUrl || ""; // <-- ou cole seu link direto entre aspas
+      openModal(`<button class="x" data-act="closem">${ic("x")}</button>
+        <span class="tag" style="margin-bottom:10px">Condição Especial · Última Chance</span>
+        <h3 class="gold">Espere! Não vá embora sem isso</h3>
+        <p class="s">Entendemos que agora você prefira economizar, então liberamos uma condição reduzida para você destravar seus primeiros clientes hoje mesmo.</p>
+
+        <div class="download-guide" style="margin:12px 0;text-align:left">
+          <b style="color:var(--g1);margin-bottom:8px">Mesmo com desconto, você garante:</b>
+          <ul style="list-style:none;display:flex;flex-direction:column;gap:8px;font-size:13px;color:var(--text);margin:0;padding:0">
+            <li>✅ <b>Scripts de abordagem</b> prontos para fechar rápido</li>
+            <li>✅ <b>Plano prático de 7 dias</b> para buscar os primeiros serviços</li>
+            <li>✅ <b>Acesso imediato</b> direto aqui na sua Área VIP</li>
+          </ul>
+        </div>
+
+        <div class="result" style="padding:14px;margin:14px 0">
+          <small>Valor promocional de downsell</small>
+          <div class="v gold" style="font-size:40px">${esc(precoDownsell)}</div>
+          <span style="font-size:12px;color:var(--muted)">Oferta válida somente nesta janela</span>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:8px">
+          ${urlDownsell && urlDownsell !== "#" ? `<a class="btn" href="${esc(urlDownsell)}" target="_blank" rel="noopener" style="text-decoration:none">Quero aproveitar o desconto ${ic("chev")}</a>` : ""}
+          <button type="button" class="btn ghost sm" data-act="closem" style="width:100%;color:var(--muted)">Fechar sem desconto</button>
+        </div>`);
       break;
     }
     case "closem": closeModal(); break;
