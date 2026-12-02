@@ -1,5 +1,5 @@
-const CACHE_NAME = "mm-academy-v1";
-const ASSETS = ["./", "./index.html", "./manifest.json"];
+const CACHE_NAME = "mm-academy-v2";
+const ASSETS = ["./", "./index.html", "./acessos.js", "./acelerador.html", "./manifest.json"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(

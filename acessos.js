@@ -19,40 +19,39 @@ window.MM_ACCESS_CONFIG = Object.freeze({
       purchaseUrl: ""
     }
   ],
-  /* Produtos exclusivos da Área VIP (upsell, downsell e order-bump) */
+  /* Produtos exclusivos da Área VIP */
   offers: [
     {
       name: "Pacote de Atualizações em Português-BR",
       id: "pacote-atualizacoes-ptbr",
-      aliases: ["Pacote de Atualizações em Português-BR", "Atualizações PT-BR", "Pacote Atualizações", "atualizacoes-ptbr"],
-      type: "upsell",
-      tag: "Mais Procurado",
-      badge: "Português-BR 🇧🇷",
-      desc: "Acesso prioritário e garantido a todas as novas aulas e vídeos com dublagem e adaptação em Português-BR conforme forem disponibilizados.",
-      purchaseUrl: "#", // Insira o link do seu checkout de vendas aqui
-      conteudo: "Seu pacote de atualizações está ativo! Assim que as novas versões com áudio em Português-BR forem finalizadas, seu acesso estará 100% liberado sem nenhum custo adicional."
+      aliases: [
+        "Pacote de Atualizações em Português-BR",
+        "Atualizações PT-BR",
+        "Pacote Atualizações",
+        "atualizacoes-ptbr"
+      ],
+      type: "bonus",
+      tag: "Em breve",
+      badge: "Português-BR 🇧🇷 · Bônus / Em breve",
+      desc: "As aulas em Português-BR ainda não existem e serão produzidas em breve. Quem já adquiriu até o lançamento recebe como bônus assim que saírem; após lançar, passa a ser vendido.",
+      purchaseUrl: "#", // Insira aqui o link de venda após o lançamento ou oferta avulsa
+      conteudo: "Fique tranquilo! Você já tem esse benefício garantido. Assim que os vídeos em Português-BR forem lançados, o acesso será liberado aqui para você."
     },
     {
-      name: "Comunidade VIP & Acompanhamento de Casos",
-      id: "comunidade-vip",
-      aliases: ["Comunidade VIP & Acompanhamento de Casos", "Comunidade VIP", "Suporte VIP", "comunidade-vip"],
+      name: "Acelerador de Primeiros Clientes",
+      id: "f50f72a5-dc27-4358-b8f9-9451a2f60d4c",
+      aliases: [
+        "Acelerador de Primeiros Clientes",
+        "50% OFF Acelerador de Primeiros Clientes",
+        "f50f72a5-dc27-4358-b8f9-9451a2f60d4c"
+      ],
       type: "upsell",
-      tag: "Exclusivo",
-      badge: "Networking VIP 👑",
-      desc: "Acesso ao grupo fechado de networking com especialistas em Martelinho de Ouro para tirar dúvidas de orçamentos e análise de peças difíceis.",
-      purchaseUrl: "#",
-      conteudo: "Acesso liberado! Você já é membro VIP. Toque no botão para acessar o grupo oficial de networking e suporte aos alunos."
-    },
-    {
-      name: "Kit de Contratos e Planilhas de Orçamento",
-      id: "pack-contratos",
-      aliases: ["Kit de Contratos e Planilhas de Orçamento", "Pack de Contratos", "Modelos de Orçamento", "pack-contratos"],
-      type: "order-bump",
-      tag: "Ferramenta",
-      badge: "Profissional 📄",
-      desc: "Modelos editáveis de ordens de serviço, contratos de reparação automotiva e planilhas automatizadas de cálculo de lucro por peça.",
-      purchaseUrl: "#",
-      conteudo: "Seu kit profissional está liberado para download imediato com todos os modelos prontos para preencher e imprimir."
+      tag: "Upsell",
+      badge: "Primeiros Clientes 🚀",
+      desc: "Quer destravar seus primeiros serviços e clientes mais rápido sem ficar esperando?",
+      copyLocked: "Você ainda não adicionou o Acelerador de Primeiros Clientes à sua conta. Toque para ver os detalhes e garantir o seu acesso direto com o passo a passo para acelerar seus primeiros clientes no Martelinho de Ouro.",
+      purchaseUrl: "https://pay.cakto.com.br/qkihyfd_1401660",
+      conteudo: "Acesso liberado! O Acelerador de Primeiros Clientes está ativo na sua conta."
     }
   ]
 });

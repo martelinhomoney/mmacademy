@@ -707,6 +707,11 @@ function temAcessoProduto(nomeProduto){
   if(isAdmin() || hasFullUnlockEmail()) return true;
   if(!accessSession || !Array.isArray(accessSession.products)) return false;
   const produto=produtoConfigurado(nomeProduto);
+  const isPtBrBonus = produto && (
+    normalizaProduto(produto.id) === normalizaProduto("pacote-atualizacoes-ptbr") ||
+    normalizaProduto(produto.name) === normalizaProduto("Pacote de Atualizações em Português-BR")
+  );
+  if(isPtBrBonus && temAcessoProduto(PRINCIPAL_PRODUCT.id)) return true;
   const aliases=produto?[produto.name,produto.id,...(produto.aliases||[])]:[nomeProduto];
   const allowed=new Set(aliases.map(normalizaProduto));
   return accessSession.products.some(item=>{
@@ -865,8 +870,8 @@ function header(sub){
   </header>`;
 }
 function navHTML(){
-  const it=[["home","Início","home"],["estudo","Estudo","book"],["videos","Vídeos","play"],["vip","Área VIP","lock"],["perfil","Perfil","user"]];
-  return `<nav class="nav"><div class="brand">${logoImg()}<span class="gold">Martelinho<br>Money</span></div>${it.map(([v,l,i])=>`<button data-act="${v==="vip"?"vipblocked":"go"}" ${v==="vip"?'style="opacity:.55"':`data-v="${v}"`} class="${state.view===v?"on":""}">${ic(i)}<span>${l}</span></button>`).join("")}</nav>
+  const it=[["home","Início","home"],["estudo","Estudo","book"],["videos","Vídeos","play"],["vip","Área VIP","crown"],["perfil","Perfil","user"]];
+  return `<nav class="nav"><div class="brand">${logoImg()}<span class="gold">Martelinho<br>Money</span></div>${it.map(([v,l,i])=>`<button data-act="go" data-v="${v}" class="${state.view===v?"on":""}">${ic(i)}<span>${l}</span></button>`).join("")}</nav>
   <button class="fab" data-act="suporte">${ic("chat")} Dúvidas?</button>`;
 }
 const fmtMin = s => { s=Math.max(0,Math.ceil(s)); return Math.floor(s/60)+":"+String(s%60).padStart(2,"0"); };
@@ -921,9 +926,9 @@ function homeHTML(){
       <button class="row ${ok?"":"lk"}" data-act="go" data-v="videos"><div class="ic">${ic(ok?"play":"lock")}</div>
         <div class="tx"><b>Etapa 2 · Vídeos práticos</b><small>${ok?"Assista na ordem para liberar o próximo":"Libera ao concluir os "+MODULOS.length+" módulos"}</small></div>
         <span class="go">${ic("chev")}</span></button>
-      <button class="row gold-b lk" data-act="vipblocked"><div class="ic">${ic("lock")}</div>
-        <div class="tx"><b>Área VIP & Bônus Exclusivos</b><small>Conteúdos avançados e materiais extras · em breve</small></div>
-        <span class="pill">${ic("lock")} Em breve</span></button>
+      <button class="row gold-b" data-act="go" data-v="vip"><div class="ic">${ic("crown")}</div>
+        <div class="tx"><b>Área VIP & Bônus Exclusivos</b><small>Acelerador de Primeiros Clientes e conteúdos extras</small></div>
+        <span class="pill g">Acessar</span></button>
       <button class="row gold-b ${cert?"":"lk"}" data-act="cert"><div class="ic">${ic("award")}</div>
         <div class="tx"><b>Certificado de Conclusão</b><small>${cert?"Liberado! Toque para solicitar":"Libera ao concluir módulos e vídeos ("+pct()+"%)"}</small></div>
         <span class="pill ${cert?"ok":""}">${cert?"Liberado":ic("lock")}</span></button>
@@ -963,13 +968,12 @@ function videosHTML(){
         <span class="vnb-tag">🌎 IMPORTANTE</span>
         <h3>SOBRE OS VÍDEOS E AS ATUALIZAÇÕES</h3>
       </div>
-      <p class="vnb-p">Algumas aulas foram desenvolvidas por especialistas internacionais em Martelinho de Ouro (PDR), incluindo profissionais da Itália e da Inglaterra. Por isso, determinados vídeos estão em seus idiomas originais e contam com legendas.</p>
-      
+      <p class="vnb-p">Parte das aulas práticas reúne técnicas gravadas com grandes especialistas internacionais em Martelinho de Ouro (PDR) da <b>Inglaterra, Itália e Espanha</b>. Por isso, alguns vídeos estão no idioma original com legendas — e em breve também teremos novas aulas gravadas com <b>profissionais brasileiros</b>.</p>
+
       <div class="vnb-action">
-        <h4>🇧🇷 QUER TER ACESSO AOS VÍDEOS EM PORTUGUÊS-BR?</h4>
-        <p>Se você já adquiriu o pacote de atualizações, pode ficar tranquilo! Assim que os novos conteúdos em português brasileiro estiverem disponíveis, seu acesso será liberado conforme as condições do pacote adquirido.</p>
-        <p class="vnb-cta-lead"><b>Ainda não adquiriu?</b><br>Clique no botão abaixo e garanta seu pacote de atualizações para receber os novos conteúdos em Português-BR!</p>
-        <button class="btn" data-act="go" data-v="vip">Garantir Pacote de Atualizações (Português-BR) 🇧🇷</button>
+        <h4>🇧🇷 VOCÊ JÁ TEM O BÔNUS GARANTIDO!</h4>
+        <p><b>Fique tranquilo:</b> se você já é aluno e está vendo este aviso agora, você já garantiu o acesso às <b>próximas atualizações e aulas em Português-BR como bônus gratuito</b>, liberadas direto na sua conta assim que saírem.</p>
+        <p class="vnb-cta-lead" style="margin-bottom:0">Após o lançamento oficial, esse pacote passará a ser cobrado separadamente para quem ainda não adquiriu.</p>
       </div>
     </div>`;
 
@@ -989,41 +993,62 @@ function videosHTML(){
 }
 
 function vipHTML(){
-  const offers = ACCESS_CONFIG.offers || [];
+  const offers = [...(ACCESS_CONFIG.offers || [])].sort((a, b) =>
+    a.id === "f50f72a5-dc27-4358-b8f9-9451a2f60d4c" ? -1 :
+    b.id === "f50f72a5-dc27-4358-b8f9-9451a2f60d4c" ? 1 : 0
+  );
   const cards = offers.map(item => {
     const tem = temAcessoProduto(item.id) || temAcessoProduto(item.name);
     const badge = item.badge || item.tag || "VIP";
-    return `<div class="vip-card ${tem?"unlocked":""}">
+    const isPtBr = item.id === "pacote-atualizacoes-ptbr";
+    const copyPadrao = item.copyLocked || (isPtBr
+      ? "As aulas em Português-BR ainda estão em produção e chegam em breve. Quem já adquiriu até o lançamento ganha como bônus assim que forem liberadas; após o lançamento, passam a ser vendidas."
+      : "Você ainda não possui este item liberado na sua conta. Clique abaixo para garantir o seu acesso.");
+
+    return `<div class="vip-card ${tem?"unlocked":""}" data-act="vipcard" data-id="${esc(item.id)}" style="cursor:pointer">
       <div class="vip-head">
         <span class="vip-badge">${esc(badge)}</span>
-        <span class="pill ${tem?"ok":""}">${tem ? ic("check")+" Disponível" : ic("lock")+" Bloqueado"}</span>
+        <span class="pill ${tem?"ok":"g"}">${tem ? (isPtBr ? ic("check")+" Bônus · Em breve" : ic("check")+" Liberado") : (isPtBr ? "Em breve" : ic("lock")+" Ver oferta")}</span>
       </div>
       <h3>${esc(item.name)}</h3>
       <p>${esc(item.desc||"")}</p>
       <div class="vip-body">
         ${tem ? `
           <div class="vip-unlocked-box">
-            <b>${ic("shield")} Seu acesso está liberado e ativo!</b>
+            <b>${ic("shield")} ${isPtBr ? "Benefício garantido · Em breve!" : "Seu acesso está liberado e ativo!"}</b>
             <span>${esc(item.conteudo||"Conteúdo disponível para a sua conta.")}</span>
+            ${item.id === "f50f72a5-dc27-4358-b8f9-9451a2f60d4c"
+              ? `<a class="btn sm" href="acelerador.html" onclick="event.stopPropagation()" style="text-decoration:none;width:100%">Abrir Acelerador de Primeiros Clientes ${ic("chev")}</a>`
+              : ""}
           </div>
         ` : `
           <div class="vip-locked-box">
-            <p>Você ainda não possui este pacote liberado na sua conta.</p>
-            <a class="btn" href="${esc(item.purchaseUrl||"#")}" ${item.purchaseUrl&&item.purchaseUrl!=="#"?"target=\"_blank\" rel=\"noopener\"":""}>
-              Garantir meu acesso agora ${ic("chev")}
-            </a>
+            <p>${esc(copyPadrao)}</p>
+            ${item.purchaseUrl && item.purchaseUrl !== "#" ? `<a class="btn" href="${esc(item.purchaseUrl)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">
+              ${isPtBr ? "Garantir pacote" : "Comprar agora"} ${ic("chev")}
+            </a>` : ""}
           </div>
         `}
       </div>
     </div>`;
   }).join("");
 
+  const outrosEmBreve = `
+    <div class="vip-card" data-act="vipcard" data-id="outros-em-breve" style="cursor:pointer">
+      <div class="vip-head">
+        <span class="vip-badge">Em breve</span>
+        <span class="pill">${ic("lock")} Em breve</span>
+      </div>
+      <h3>Outros produtos em breve</h3>
+      <p>Novos materiais e conteúdos complementares serão adicionados aqui em breve.</p>
+    </div>`;
+
   return `<div class="view">
     <div class="pagehead">
       <h1>Área <span class="gold">VIP</span></h1>
-      <p>Conteúdos adicionais, bônus exclusivos e pacotes especiais de atualização.</p>
+      <p>Benefícios, upsell e novidades em breve.</p>
     </div>
-    <div class="vip-grid">${cards}</div>
+    <div class="vip-grid">${cards}${outrosEmBreve}</div>
   </div>`;
 }
 
@@ -1033,7 +1058,7 @@ function perfilHTML(){
       <h2>${esc(nome())}</h2><p>${esc(state.email)}</p><span class="pill g">${ic("shield")} ${isAdmin()?"Administrador (Acesso Total)":"Acesso liberado"}</span></div>
     <div class="sec" style="margin-top:18px">
       <button class="row" data-act="go" data-v="estudo"><div class="ic">${ic("book")}</div><div class="tx"><b>Meus módulos</b></div><span class="go">${ic("chev")}</span></button>
-      <button class="row lk" data-act="vipblocked"><div class="ic">${ic("lock")}</div><div class="tx"><b>Área VIP & Bônus</b><small>Em breve disponível no seu acesso</small></div><span class="pill">${ic("lock")}</span></button>
+      <button class="row" data-act="go" data-v="vip"><div class="ic">${ic("crown")}</div><div class="tx"><b>Área VIP & Bônus</b><small>Acesse seus pacotes e conteúdos liberados</small></div><span class="go">${ic("chev")}</span></button>
       <button class="row" data-act="cert"><div class="ic">${ic("award")}</div><div class="tx"><b>Meu certificado</b><small>${tudoOk()?"Disponível, toque para solicitar":"Disponível ao concluir módulos e vídeos"}</small></div><span class="go">${ic("chev")}</span></button>
       <button class="row" data-act="suporte"><div class="ic">${ic("chat")}</div><div class="tx"><b>Falar com o suporte</b></div><span class="go">${ic("chev")}</span></button>
       <button class="row danger" data-act="logout"><div class="ic">${ic("out")}</div><div class="tx"><b>Sair da conta</b></div></button>
@@ -1186,17 +1211,18 @@ function stopReader(){
 
 function updReader(m){
   const btn=$("#rdbtn"); if(!btn) return;
+  const need=reqSeg(m), bar=$("#rdb"), t=$("#rdt");
+  const minsLabel = Math.max(1, Math.round((need || (m.paginas||0)*(CONFIG.segundosPorPagina||0))/60));
   const dl=$("#rd-download");
   const isOk = !!done[m.id] || isAdmin() || hasFullUnlockEmail();
-  if(dl){ dl.classList.toggle("locked",!isOk); dl.href=isOk?m.pdf:"#"; dl.textContent=isOk?"Baixar e imprimir":"Download após 10 min"; if(isOk){dl.setAttribute("download","");dl.removeAttribute("aria-disabled");dl.removeAttribute("tabindex");}else{dl.removeAttribute("download");dl.setAttribute("aria-disabled","true");dl.setAttribute("tabindex","-1");} }
-  const need=reqSeg(m), bar=$("#rdb"), t=$("#rdt");
+  if(dl){ dl.classList.toggle("locked",!isOk); dl.href=isOk?m.pdf:"#"; dl.textContent=isOk?"Baixar e imprimir":"Download após "+minsLabel+" min"; if(isOk){dl.setAttribute("download","");dl.removeAttribute("aria-disabled");dl.removeAttribute("tabindex");}else{dl.removeAttribute("download");dl.setAttribute("aria-disabled","true");dl.removeAttribute("tabindex","-1");} }
   const last=MODULOS.indexOf(m)===MODULOS.length-1;
   if(done[m.id]){
     bar.style.width="100%"; t.textContent="Módulo concluído ✓";
     btn.disabled=false; btn.dataset.act="rnext"; btn.innerHTML=(last?"Ir para os vídeos ":"Próximo módulo ")+ic("chev"); return;
   }
-  if(isAdmin()){
-    bar.style.width="100%"; t.textContent="Modo Administrador · Acesso total liberado";
+  if(isAdmin() || hasFullUnlockEmail()){
+    bar.style.width="100%"; t.textContent="Acesso total liberado";
     btn.disabled=false; btn.dataset.act="rdone"; btn.innerHTML=ic("check")+" Concluir módulo"; return;
   }
   const rem=need-rdAcc;
@@ -1584,10 +1610,42 @@ document.addEventListener("click",e=>{
   const act=el.dataset.act, id=el.dataset.id;
   switch(act){
     case "login": doLogin(); break;
+    case "vipcard": {
+      if (id === "outros-em-breve") {
+        openModal(`<button class="x" data-act="closem">${ic("x")}</button>
+          <span class="tag" style="margin-bottom:10px">Em breve</span>
+          <h3 class="gold">Outros produtos em breve</h3>
+          <p class="s">Ainda não lançamos novos produtos adicionais por aqui. Assim que novidades forem liberadas, elas aparecerão nesta área.</p>
+          <button class="btn" data-act="closem">Entendi</button>`);
+        break;
+      }
+      const item = (ACCESS_CONFIG.offers || []).find(o => o.id === id);
+      if (!item) break;
+      const tem = temAcessoProduto(item.id) || temAcessoProduto(item.name);
+      const isPtBr = item.id === "pacote-atualizacoes-ptbr";
+      const isAcelerador = item.id === "f50f72a5-dc27-4358-b8f9-9451a2f60d4c";
+      const copyTexto = tem
+        ? (item.conteudo || "Seu acesso está garantido por aqui.")
+        : (item.copyLocked || (isPtBr
+            ? "As aulas em Português-BR ainda não existem e serão produzidas em breve. Quem já adquiriu até o lançamento ganha como bônus assim que saírem; após o lançamento, passa a ser vendido."
+            : "Você ainda não adquiriu este produto. Garanta agora para liberar o seu acesso."));
+      const acaoModal = tem
+        ? (isAcelerador
+            ? `<a class="btn" href="acelerador.html" style="text-decoration:none">Acessar conteúdo completo ${ic("chev")}</a>`
+            : `<button class="btn" data-act="closem">Fechar</button>`)
+        : (item.purchaseUrl && item.purchaseUrl !== "#"
+            ? `<a class="btn" href="${esc(item.purchaseUrl)}" target="_blank" rel="noopener" style="text-decoration:none">Garantir acesso agora ${ic("chev")}</a>`
+            : `<button class="btn" data-act="closem">Fechar</button>`);
+      openModal(`<button class="x" data-act="closem">${ic("x")}</button>
+        <span class="tag" style="margin-bottom:10px">${esc(item.badge || item.tag || "VIP")}</span>
+        <h3 class="gold">${esc(item.name)}</h3>
+        <p class="s">${esc(copyTexto)}</p>
+        ${acaoModal}`);
+      break;
+    }
     case "installapp": triggerAppInstall(); break;
     case "vipblocked": vipBlockedModal(); break;
     case "go":
-      if(el.dataset.v==="vip"){ vipBlockedModal(); break; }
       state.view=el.dataset.v; state.aula=null; state.mod=null; closeModal(); render(); break;
     case "open": { const a=findAula(id); if(!a) break;
       if(!estudoOk()){ toast("Conclua os módulos de estudo para liberar os vídeos."); break; }
@@ -1651,7 +1709,7 @@ document.addEventListener("keydown",e=>{
   const devtools=e.key==="F12"||(mod&&e.shiftKey&&["i","j","c"].includes(key))||(mod&&key==="u");
   const clipboard=mod&&["c","x","a"].includes(key)&&!alvoEditavel(e.target);
   const fullscreenKey=e.key==="F11"||(mod&&e.key==="F");
-  const videoSkipKeys = state.aula && !isAdmin() && !done[state.aula] &&
+  const videoSkipKeys = state.aula && !isAdmin() && !hasFullUnlockEmail() && !done[state.aula] &&
     ["ArrowRight","ArrowUp","l","j","0","1","2","3","4","5","6","7","8","9"].includes(e.key);
   if(devtools||clipboard||fullscreenKey||videoSkipKeys){ e.preventDefault(); e.stopPropagation(); }
 },true);

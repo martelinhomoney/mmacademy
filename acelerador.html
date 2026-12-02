@@ -1,0 +1,1294 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Acelerador de Primeiros Clientes — MM Academy</title>
+<meta name="theme-color" content="#07070a">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@1,700;1,800&family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#07070a; --bg1:#0d0d11; --bg2:#121216; --bg3:#18181e;
+  --tx:#f5f2ea; --tx2:#9c978b; --tx3:#6b675e;
+  --gold:linear-gradient(135deg,#fbe08a 0%,#f2bd2c 45%,#c28f0e 100%);
+  --gold-solid:#f2bd2c; --gold-line:rgba(245,196,66,.28); --gold-soft:rgba(245,196,66,.08);
+  --ok:#3ddc97; --danger:#ff6b6b; --warn:#f2bd2c;
+  --display:'Barlow Condensed','Arial Narrow',Impact,sans-serif;
+  --body:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --r:14px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{
+  font-family:var(--body);color:var(--tx);line-height:1.7;font-size:16px;
+  background:
+    radial-gradient(900px 500px at 85% -5%,rgba(245,196,66,.10),transparent 60%),
+    radial-gradient(700px 500px at -5% 35%,rgba(245,196,66,.05),transparent 60%),
+    var(--bg);
+  background-attachment:fixed;min-height:100vh;
+}
+a{color:inherit}
+/* ---------- Topbar ---------- */
+.top{position:sticky;top:0;z-index:50;background:rgba(7,7,10,.88);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--gold-line)}
+.top-in{max-width:1240px;margin:0 auto;display:flex;align-items:center;gap:14px;padding:12px 18px;padding-left:max(18px,env(safe-area-inset-left))}
+.back{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--tx2);text-decoration:none;padding:8px 12px;border:1px solid var(--gold-line);border-radius:999px;white-space:nowrap;transition:.2s}
+.back:hover{color:#07070a;background:var(--gold);border-color:transparent}
+.brand{font-family:var(--display);font-style:italic;font-weight:800;text-transform:uppercase;letter-spacing:.04em;font-size:18px;line-height:1.1;flex:1;min-width:0}
+.brand small{display:block;font-family:var(--body);font-style:normal;font-weight:500;font-size:10px;letter-spacing:.18em;color:var(--tx3);text-transform:uppercase}
+.gold-t{background:var(--gold);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+.tprog{display:flex;align-items:center;gap:10px;min-width:150px}
+.tprog .bar{flex:1;height:6px;background:var(--bg3);border-radius:99px;overflow:hidden}
+.tprog .bar i{display:block;height:100%;width:0;background:var(--gold);border-radius:99px;transition:width .4s}
+.tprog b{font-family:var(--display);font-size:16px;font-weight:700;color:var(--gold-solid);min-width:38px;text-align:right}
+@media(max-width:560px){.tprog{min-width:0;width:92px}.brand small{display:none}.back span.t{display:none}}
+
+/* ---------- Layout ---------- */
+.wrap{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:270px minmax(0,1fr);gap:34px;padding:26px 18px 90px}
+@media(max-width:940px){.wrap{grid-template-columns:1fr;gap:0;padding-top:0}}
+nav.side{position:sticky;top:78px;align-self:start;display:flex;flex-direction:column;gap:8px}
+.nav-label{font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:var(--tx3);font-weight:700;margin:2px 4px 6px}
+.nb{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:34px 1fr;gap:10px;align-items:center;padding:11px 12px;border-radius:12px;border:1px solid transparent;background:transparent;transition:.2s;position:relative;overflow:hidden}
+.nb:hover{background:var(--bg2)}
+.nb .n{font-family:var(--display);font-style:italic;font-weight:800;font-size:22px;color:var(--tx3);text-align:center;line-height:1}
+.nb .l{font-size:13px;font-weight:600;color:var(--tx2);line-height:1.3}
+.nb .pb{grid-column:1/-1;height:3px;background:var(--bg3);border-radius:9px;overflow:hidden;margin-top:6px}
+.nb .pb i{display:block;height:100%;width:0;background:var(--gold);transition:width .4s}
+.nb.active{background:var(--bg2);border-color:var(--gold-line)}
+.nb.active .n{background:var(--gold);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+.nb.active .l{color:var(--tx)}
+.nb.done .n::after{content:"✓";display:block;font-size:11px;color:var(--ok);font-family:var(--body);font-style:normal;margin-top:2px}
+@media(max-width:940px){
+  nav.side{position:sticky;top:61px;z-index:40;flex-direction:row;overflow-x:auto;gap:6px;padding:10px 0;margin:0 -18px;padding-left:18px;padding-right:18px;background:rgba(7,7,10,.92);backdrop-filter:blur(10px);border-bottom:1px solid rgba(245,196,66,.12);scrollbar-width:none}
+  nav.side::-webkit-scrollbar{display:none}
+  .nav-label{display:none}
+  .nb{flex:0 0 auto;grid-template-columns:auto auto;gap:8px;padding:8px 14px;border:1px solid var(--gold-line);border-radius:999px;background:var(--bg1)}
+  .nb .n{font-size:17px}
+  .nb .l{font-size:12px;white-space:nowrap}
+  .nb .pb{display:none}
+  .nb.done .n::after{display:inline;margin:0 0 0 3px}
+  main{padding-top:22px}
+}
+
+/* ---------- Chapters ---------- */
+section.chapter{display:none;animation:fade .45s ease}
+section.chapter.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.hero{position:relative;border:1px solid var(--gold-line);border-radius:22px;padding:34px 30px;margin-bottom:30px;overflow:hidden;background:radial-gradient(600px 260px at 100% 0,rgba(245,196,66,.16),transparent 65%),linear-gradient(180deg,var(--bg2),var(--bg1))}
+.hero .kicker{font-size:11px;letter-spacing:.26em;text-transform:uppercase;color:var(--gold-solid);font-weight:700;margin-bottom:10px}
+.hero h1{font-family:var(--display);font-style:italic;font-weight:800;text-transform:uppercase;font-size:clamp(34px,6vw,58px);line-height:.98;letter-spacing:.01em}
+.hero p.lead{margin-top:16px;color:var(--tx2);font-size:17px;max-width:62ch}
+.hero .meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.chip{font-size:12px;font-weight:600;padding:6px 12px;border-radius:99px;border:1px solid var(--gold-line);color:var(--tx2);background:var(--gold-soft)}
+.bignum{position:absolute;right:18px;top:-18px;font-family:var(--display);font-style:italic;font-weight:800;font-size:170px;line-height:1;color:rgba(245,196,66,.07);pointer-events:none}
+@media(max-width:560px){.hero{padding:26px 20px}.bignum{font-size:120px}}
+
+h2{font-family:var(--display);font-style:italic;font-weight:800;text-transform:uppercase;font-size:clamp(26px,4vw,34px);line-height:1.05;margin:46px 0 14px;display:flex;align-items:baseline;gap:12px}
+h2 .num{background:var(--gold);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;font-size:1.15em}
+h2::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--gold-line),transparent);transform:translateY(-4px)}
+h3{font-family:var(--display);font-weight:700;text-transform:uppercase;letter-spacing:.04em;font-size:21px;color:var(--gold-solid);margin:28px 0 8px}
+p{margin:0 0 15px;color:#d9d5ca}
+p.mute{color:var(--tx2)}
+strong{color:var(--tx);font-weight:600}
+em{color:#e9e3d3}
+ul.l,ol.l{margin:0 0 18px 0;padding-left:0;list-style:none;display:grid;gap:9px}
+ul.l li{position:relative;padding-left:26px;color:#d9d5ca}
+ul.l li::before{content:"";position:absolute;left:4px;top:.62em;width:9px;height:9px;border-radius:2px;background:var(--gold);transform:rotate(45deg)}
+ol.l{counter-reset:o}
+ol.l li{counter-increment:o;position:relative;padding-left:40px;color:#d9d5ca}
+ol.l li::before{content:counter(o);position:absolute;left:0;top:0;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-family:var(--display);font-weight:800;font-size:15px;color:#07070a;background:var(--gold)}
+
+.callout{border:1px solid var(--gold-line);border-left:4px solid var(--gold-solid);background:var(--bg1);border-radius:0 var(--r) var(--r) 0;padding:16px 18px;margin:22px 0}
+.callout .ct{font-family:var(--display);font-weight:800;font-style:italic;text-transform:uppercase;letter-spacing:.05em;font-size:15px;color:var(--gold-solid);margin-bottom:4px}
+.callout p:last-child{margin:0}
+.callout.ok{border-color:rgba(61,220,151,.3);border-left-color:var(--ok)}
+.callout.ok .ct{color:var(--ok)}
+.callout.no{border-color:rgba(255,107,107,.3);border-left-color:var(--danger)}
+.callout.no .ct{color:var(--danger)}
+
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:18px 0}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:18px 0}
+@media(max-width:760px){.grid2,.grid3{grid-template-columns:1fr}}
+.card{background:linear-gradient(180deg,var(--bg2),var(--bg1));border:1px solid rgba(245,196,66,.16);border-radius:var(--r);padding:18px}
+.card h4{font-family:var(--display);font-weight:800;font-style:italic;text-transform:uppercase;letter-spacing:.03em;font-size:19px;margin-bottom:6px}
+.card p{font-size:14.5px;margin-bottom:8px;color:var(--tx2)}
+.card p:last-child{margin:0}
+.card.green{border-color:rgba(61,220,151,.35)} .card.green h4{color:var(--ok)}
+.card.yellow{border-color:var(--gold-line)} .card.yellow h4{color:var(--gold-solid)}
+.card.red{border-color:rgba(255,107,107,.35)} .card.red h4{color:var(--danger)}
+.card ul{margin:6px 0 0 18px;font-size:14.5px;color:#cfcabd}
+.card ul li{margin-bottom:4px}
+
+/* tables */
+.tw{overflow-x:auto;margin:18px 0;border:1px solid rgba(245,196,66,.18);border-radius:var(--r);background:var(--bg1)}
+table{width:100%;border-collapse:collapse;min-width:560px;font-size:14.5px}
+th{font-family:var(--display);text-transform:uppercase;letter-spacing:.07em;font-size:14px;text-align:left;padding:12px 14px;background:var(--bg3);color:var(--gold-solid);border-bottom:1px solid var(--gold-line)}
+td{padding:12px 14px;border-bottom:1px solid rgba(255,255,255,.05);vertical-align:top;color:#d4d0c5}
+tr:last-child td{border-bottom:0}
+td b{color:var(--tx)}
+.tag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:3px 9px;border-radius:99px;white-space:nowrap}
+.tag.g{background:rgba(61,220,151,.14);color:var(--ok)}
+.tag.y{background:rgba(245,196,66,.14);color:var(--gold-solid)}
+.tag.r{background:rgba(255,107,107,.14);color:var(--danger)}
+
+/* scripts */
+.script{border:1px solid var(--gold-line);border-radius:var(--r);margin:16px 0;background:var(--bg1);overflow:hidden}
+.script-h{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;background:var(--bg3);border-bottom:1px solid var(--gold-line)}
+.script-h span{font-family:var(--display);font-weight:700;text-transform:uppercase;letter-spacing:.05em;font-size:15px;color:var(--tx)}
+.script-h span em{font-style:normal;color:var(--tx3);font-family:var(--body);font-size:11px;letter-spacing:.08em;margin-left:8px;font-weight:600}
+button.copy{all:unset;cursor:pointer;font-size:12px;font-weight:700;padding:7px 14px;border-radius:99px;color:#07070a;background:var(--gold);transition:.2s;white-space:nowrap}
+button.copy:hover{filter:brightness(1.1);transform:translateY(-1px)}
+button.copy.ok{background:var(--ok)}
+.script pre{font-family:var(--body);white-space:pre-wrap;word-wrap:break-word;padding:16px 16px 18px;font-size:14.5px;line-height:1.65;color:#e6e1d4}
+
+/* checklist */
+.checks{background:var(--bg1);border:1px solid var(--gold-line);border-radius:var(--r);padding:8px;margin:18px 0;display:grid;gap:2px}
+.checks .ch{font-family:var(--display);font-weight:800;font-style:italic;text-transform:uppercase;letter-spacing:.04em;font-size:17px;padding:10px 12px 6px;color:var(--gold-solid)}
+label.chk{display:grid;grid-template-columns:26px 1fr;gap:12px;align-items:start;padding:11px 12px;border-radius:10px;cursor:pointer;transition:.15s;font-size:15px;color:#d9d5ca}
+label.chk:hover{background:var(--bg2)}
+label.chk input{appearance:none;-webkit-appearance:none;width:24px;height:24px;border:1.5px solid var(--gold-line);border-radius:7px;background:var(--bg);display:grid;place-items:center;cursor:pointer;margin-top:1px;transition:.2s}
+label.chk input::after{content:"";width:12px;height:7px;border-left:3px solid #07070a;border-bottom:3px solid #07070a;transform:rotate(-45deg) scale(0);margin-top:-3px;transition:.15s}
+label.chk input:checked{background:var(--ok);border-color:var(--ok)}
+label.chk input:checked::after{transform:rotate(-45deg) scale(1)}
+label.chk:has(input:checked) span{color:var(--tx3);text-decoration:line-through;text-decoration-color:rgba(255,255,255,.25)}
+
+/* days */
+.day{display:grid;grid-template-columns:78px 1fr;gap:0;border:1px solid rgba(245,196,66,.18);border-radius:var(--r);overflow:hidden;margin:14px 0;background:var(--bg1)}
+.day .dn{background:linear-gradient(180deg,var(--bg3),var(--bg2));display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px 4px;border-right:1px solid var(--gold-line)}
+.day .dn small{font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--tx3);font-weight:700}
+.day .dn b{font-family:var(--display);font-style:italic;font-weight:800;font-size:40px;line-height:1;background:var(--gold);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+.day .db{padding:14px 16px 10px}
+.day .db h4{font-family:var(--display);text-transform:uppercase;font-style:italic;font-weight:800;font-size:20px;letter-spacing:.02em}
+.day .db .goal{font-size:13px;color:var(--gold-solid);font-weight:600;margin:2px 0 8px}
+.day .db label.chk{padding:8px 6px;font-size:14.5px}
+@media(max-width:520px){.day{grid-template-columns:56px 1fr}.day .dn b{font-size:30px}}
+.phase{font-family:var(--display);font-weight:800;font-style:italic;text-transform:uppercase;font-size:14px;letter-spacing:.2em;color:var(--tx3);margin:34px 0 -4px;display:flex;align-items:center;gap:12px}
+.phase::after{content:"";flex:1;height:1px;background:rgba(255,255,255,.07)}
+
+/* chapter end */
+.cdone{margin:46px 0 20px;padding:20px;border:1px dashed var(--gold-line);border-radius:var(--r);background:var(--gold-soft)}
+.pager{display:flex;justify-content:space-between;gap:12px;margin-top:22px;flex-wrap:wrap}
+.btn{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:8px;font-family:var(--display);font-weight:800;text-transform:uppercase;letter-spacing:.08em;font-size:16px;padding:13px 22px;border-radius:999px;transition:.2s;box-sizing:border-box}
+.btn.p{background:var(--gold);color:#07070a}
+.btn.p:hover{filter:brightness(1.1);transform:translateY(-1px)}
+.btn.s{border:1px solid var(--gold-line);color:var(--tx)}
+.btn.s:hover{background:var(--bg2)}
+.btn.ghost{font-size:12px;padding:8px 14px;border:1px solid rgba(255,255,255,.12);color:var(--tx3);letter-spacing:.06em}
+.btn.ghost:hover{color:var(--danger);border-color:rgba(255,107,107,.4)}
+
+/* home index cards */
+.idx{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:20px 0}
+@media(max-width:700px){.idx{grid-template-columns:1fr}}
+.ic{all:unset;box-sizing:border-box;cursor:pointer;display:block;border:1px solid rgba(245,196,66,.18);border-radius:var(--r);padding:18px;background:linear-gradient(180deg,var(--bg2),var(--bg1));transition:.2s;position:relative}
+.ic:hover{border-color:var(--gold-line);transform:translateY(-2px)}
+.ic .k{font-family:var(--display);font-style:italic;font-weight:800;font-size:34px;line-height:1;background:var(--gold);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+.ic h4{font-family:var(--display);text-transform:uppercase;font-weight:800;font-style:italic;font-size:20px;margin:4px 0 4px;letter-spacing:.02em}
+.ic p{font-size:14px;color:var(--tx2);margin:0 0 12px}
+.ic .pb{height:5px;background:var(--bg3);border-radius:9px;overflow:hidden}
+.ic .pb i{display:block;height:100%;width:0;background:var(--gold);transition:width .4s}
+.ic .pc{position:absolute;right:16px;top:16px;font-size:12px;font-weight:700;color:var(--tx3)}
+footer{max-width:1240px;margin:0 auto;padding:10px 18px 60px;color:var(--tx3);font-size:12.5px;text-align:center}
+.kb{font-family:var(--display);font-weight:800;font-style:italic;color:var(--gold-solid)}
+/* ================= ESTUDO / MOBILE PREMIUM ================= */
+html{overflow-x:hidden}
+body{overflow-x:hidden;-webkit-tap-highlight-color:transparent}
+img,svg,table{max-width:100%}
+.rbar{position:fixed;top:0;left:0;height:3px;width:0;background:var(--gold);z-index:70;pointer-events:none}
+
+/* seções expansíveis */
+.sec{scroll-margin-top:var(--stick,90px)}
+.sec>h2{cursor:pointer;user-select:none;-webkit-user-select:none;margin:40px 0 12px;outline:none}
+.sec>h2:focus-visible{outline:2px solid var(--gold-solid);outline-offset:4px;border-radius:8px}
+.sec>h2 .ttl{flex:0 1 auto}
+.sec>h2::after{order:2}
+.chev{order:3;flex:0 0 auto;align-self:center;width:11px;height:11px;margin:0 6px 5px 2px;border-right:2.5px solid var(--gold-solid);border-bottom:2.5px solid var(--gold-solid);transform:rotate(45deg);transition:transform .25s}
+.sec.closed .chev{transform:rotate(-45deg);margin-bottom:0}
+.sec.closed .sec-body{display:none}
+.sec.closed>h2{opacity:.8}
+
+/* índice do capítulo */
+.toc{border:1px solid var(--gold-line);border-radius:var(--r);background:var(--bg1);padding:16px 18px;margin:0 0 6px}
+.toc-h{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+.toc-h b{font-family:var(--display);font-style:italic;font-weight:800;text-transform:uppercase;letter-spacing:.06em;font-size:16px;color:var(--gold-solid)}
+.toc .tgl{all:unset;box-sizing:border-box;cursor:pointer;font-size:12px;font-weight:700;color:var(--tx2);border:1px solid var(--gold-line);padding:8px 13px;border-radius:99px;white-space:nowrap}
+.toc .tgl:hover{color:var(--tx);background:var(--bg2)}
+.toc ol{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:2px 18px;margin:0;padding:0}
+.toc a{display:flex;gap:10px;align-items:baseline;padding:10px 6px;border-radius:10px;text-decoration:none;color:#d9d5ca;font-size:15px;line-height:1.35}
+.toc a:hover{background:var(--bg2)}
+.toc a span{font-family:var(--display);font-weight:800;font-style:italic;color:var(--gold-solid);min-width:32px;font-size:17px}
+
+/* barra inferior (mobile) */
+.bbar{display:none}
+
+@media(min-width:941px){nav.side{top:calc(var(--hh,62px) + 16px)}}
+
+@media(max-width:940px){
+  nav.side{top:var(--hh,61px)}
+  .bbar{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px;position:fixed;left:0;right:0;bottom:0;z-index:55;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:rgba(7,7,10,.95);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--gold-line)}
+  .bb{all:unset;box-sizing:border-box;cursor:pointer;min-height:46px;padding:0 18px;display:inline-flex;align-items:center;justify-content:center;border-radius:999px;font-family:var(--display);font-weight:800;text-transform:uppercase;letter-spacing:.06em;font-size:16px;border:1px solid var(--gold-line);color:var(--tx)}
+  .bb.prev{width:50px;padding:0;font-size:22px}
+  .bb.next{background:var(--gold);color:#07070a;border-color:transparent}
+  .bb[disabled]{opacity:.3;pointer-events:none}
+  .bmid{min-width:0;text-align:center}
+  .bmid b{display:block;font-family:var(--display);font-weight:700;letter-spacing:.04em;text-transform:uppercase;font-size:14px;color:var(--tx2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .bpb{height:4px;background:var(--bg3);border-radius:9px;margin-top:7px;overflow:hidden}
+  .bpb i{display:block;height:100%;width:0;background:var(--gold);transition:width .4s}
+}
+
+@media(max-width:700px){
+  body{font-size:17px;line-height:1.8}
+  .wrap{padding:0 16px 130px}
+  main{padding-top:18px}
+  p{font-size:17px;margin-bottom:17px}
+  strong{font-weight:600}
+
+  .hero{padding:28px 20px 26px;border-radius:20px;margin-bottom:20px}
+  .hero h1{font-size:clamp(34px,10.5vw,46px)}
+  .hero p.lead{font-size:16.5px;margin-top:14px}
+  .hero .meta{gap:7px;margin-top:18px}
+  .bignum{display:none}
+
+  .sec{border-top:1px solid rgba(255,255,255,.07);margin-top:4px}
+  .sec>h2{margin:0;padding:22px 0 14px;font-size:27px;align-items:flex-start;gap:12px}
+  .sec>h2::after{display:none}
+  .sec>h2 .ttl{flex:1;min-width:0}
+  .sec>h2 .num{font-size:1.05em}
+  .chev{align-self:flex-start;margin:11px 4px 0 6px}
+  .sec.closed .chev{margin-bottom:0}
+  .sec-body{padding-bottom:14px}
+  h2{font-size:27px}
+  h3{font-size:22px;margin:30px 0 10px}
+
+  ul.l,ol.l{gap:13px;margin-bottom:22px}
+  ul.l li,ol.l li{font-size:17px;line-height:1.7}
+  ol.l li{padding-left:44px}
+  ol.l li::before{width:30px;height:30px;font-size:16px}
+
+  .callout{padding:18px 18px;margin:24px 0;border-radius:0 14px 14px 0}
+  .callout .ct{font-size:16px;margin-bottom:6px}
+  .grid2,.grid3{gap:12px;margin:20px 0}
+  .card{padding:20px 18px}
+  .card h4{font-size:21px;margin-bottom:8px}
+  .card p,.card ul{font-size:16px}
+  .card ul{margin-left:20px}
+  .card ul li{margin-bottom:6px}
+
+  /* tabelas viram cards empilhados */
+  .tw{border:0;background:transparent;overflow:visible;margin:20px 0}
+  .tw table{min-width:0;width:100%}
+  table,thead,tbody,tr,td{display:block;width:100%}
+  thead{display:none}
+  tr{background:linear-gradient(180deg,var(--bg2),var(--bg1));border:1px solid rgba(245,196,66,.2);border-radius:14px;padding:6px 0 8px;margin-bottom:12px;overflow:hidden}
+  td{border:0;padding:8px 18px;font-size:16px;line-height:1.6;display:block}
+  td::before{content:attr(data-label);display:block;font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold-solid);font-weight:700;margin-bottom:2px}
+  td:first-child{font-size:17px;padding-top:12px;padding-bottom:10px;border-bottom:1px solid rgba(255,255,255,.07);margin-bottom:4px}
+  tr:last-child td{border-bottom:0}
+  tr td:first-child{border-bottom:1px solid rgba(255,255,255,.07)}
+
+  /* scripts */
+  .script{margin:20px 0;border-radius:14px}
+  .script-h{flex-wrap:wrap;padding:12px 14px;gap:10px}
+  .script-h span{font-size:16px;flex:1 1 150px;line-height:1.2}
+  .script-h span em{display:block;margin:4px 0 0}
+  button.copy{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 20px;font-size:13px;box-sizing:border-box}
+  .script pre{font-size:16px;line-height:1.7;padding:18px 16px 20px}
+
+  /* checklists */
+  .checks{padding:8px 6px;margin:22px 0}
+  .checks .ch{font-size:18px;padding:12px 10px 8px}
+  label.chk{grid-template-columns:30px 1fr;gap:14px;padding:14px 10px;font-size:16.5px;line-height:1.55}
+  label.chk input{width:28px;height:28px;border-radius:8px}
+  label.chk input::after{width:14px;height:8px;margin-top:-3px}
+  .cdone{padding:14px 10px;margin:34px 0 18px}
+
+  /* dias do plano */
+  .day{grid-template-columns:1fr;margin:16px 0}
+  .day .dn{flex-direction:row;justify-content:flex-start;gap:10px;padding:10px 18px;border-right:0;border-bottom:1px solid var(--gold-line)}
+  .day .dn small{font-size:11px}
+  .day .dn b{font-size:30px}
+  .day .db{padding:16px 12px 8px}
+  .day .db h4{font-size:22px;padding:0 6px}
+  .day .db .goal{font-size:14px;padding:0 6px;margin:4px 0 8px}
+  .day .db label.chk{padding:13px 8px;font-size:16.5px}
+  .phase{font-size:15px;margin:38px 0 -2px}
+
+  /* índice do capítulo */
+  .toc{padding:16px 14px;margin-bottom:4px}
+  .toc ol{grid-template-columns:1fr}
+  .toc a{padding:14px 6px;font-size:16.5px;border-bottom:1px solid rgba(255,255,255,.05);border-radius:0}
+  .toc li:last-child a{border-bottom:0}
+  .toc .tgl{min-height:38px;display:inline-flex;align-items:center}
+
+  /* cards do índice */
+  .ic{padding:20px 18px}
+  .ic h4{font-size:22px}
+  .ic p{font-size:15.5px}
+
+  /* botões */
+  .btn{justify-content:center;width:100%;padding:17px 22px;font-size:17px}
+  .btn.ghost{width:auto;padding:12px 16px;font-size:12px}
+  .pager{margin-top:0}
+  .pager .btn:not([href]){display:none}
+  footer{padding-bottom:110px}
+}
+@media(max-width:380px){
+  .wrap{padding-left:14px;padding-right:14px}
+  .hero{padding:24px 16px}
+  p,ul.l li,ol.l li{font-size:16.5px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+@media print{
+  body{background:#fff;color:#000}.top,nav.side,.pager,.cdone,button{display:none!important}
+  section.chapter{display:block!important}.wrap{display:block}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="top-in">
+    <a class="back" href="index.html" aria-label="Voltar para a área principal">← <span class="t">Área principal</span></a>
+    <div class="brand"><span class="gold-t">Acelerador de Primeiros Clientes</span><small>MM Academy · Martelinho de Ouro (PDR)</small></div>
+    <div class="tprog" title="Progresso geral"><div class="bar"><i id="gbar"></i></div><b id="gpct">0%</b></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <nav class="side" id="nav" aria-label="Capítulos">
+    <div class="nav-label">Capítulos</div>
+  </nav>
+
+  <main id="main">
+
+<!-- ====================== INÍCIO ====================== -->
+<section class="chapter on" id="inicio" data-title="Início">
+  <div class="hero">
+    <div class="kicker">Manual prático de campo</div>
+    <h1><span class="gold-t">Acelerador de</span><br>Primeiros Clientes</h1>
+    <p class="lead">Um guia direto para quem está começando no Martelinho de Ouro e quer fechar os primeiros serviços com segurança técnica, preço justo e atendimento que gera indicação — sem cobrar barato demais e sem travar na hora de conversar com o cliente.</p>
+    <div class="meta"><span class="chip">6 capítulos</span><span class="chip">13 scripts prontos</span><span class="chip">Checklists interativos</span><span class="chip">Plano de 14 dias</span></div>
+  </div>
+
+  <h2><span class="num">0</span> Como usar este manual</h2>
+  <p>Este material foi escrito para ser <strong>aplicado</strong>, não apenas lido. Cada capítulo termina com um checklist de ação. Seu progresso é salvo automaticamente neste aparelho, então você pode fechar e voltar quando quiser.</p>
+  <ol class="l">
+    <li>Leia os capítulos 1 a 3 <strong>antes</strong> de fazer qualquer oferta. Eles formam a base de critério, seleção e preço.</li>
+    <li>Use o capítulo 4 como ferramenta de trabalho: copie os scripts com 1 clique, ajuste os campos entre colchetes e envie.</li>
+    <li>Imprima ou deixe aberto no celular o capítulo 5 no dia de cada atendimento.</li>
+    <li>Execute o capítulo 6 dia por dia. Ele transforma tudo o que você leu em ação com meta.</li>
+  </ol>
+
+  <div class="callout">
+    <div class="ct">Regra de ouro do iniciante</div>
+    <p>Você não precisa ser o melhor técnico da cidade para fechar os primeiros clientes. Precisa ser <strong>honesto, criterioso e organizado</strong>. Escolher bem o serviço, explicar bem o que será feito e entregar o que prometeu vale mais do que qualquer discurso de experiência.</p>
+  </div>
+
+  <h2><span class="num">0.1</span> Índice</h2>
+  <div class="idx" id="idx"></div>
+
+  <div class="callout no">
+    <div class="ct">Aviso importante</div>
+    <p>Este manual é um guia de posicionamento, seleção de serviços, preço e prospecção. Ele <strong>não substitui treinamento técnico prático</strong> nem prática supervisionada. Os valores citados em exemplos são ilustrativos: ajuste sempre à realidade da sua cidade, do seu custo e do seu nível de habilidade atual.</p>
+  </div>
+
+  <div style="margin-top:26px;display:flex;gap:12px;flex-wrap:wrap">
+    <button class="btn p" data-go="cap1">Começar pelo Capítulo 1 →</button>
+    <button class="btn ghost" id="reset">Reiniciar meu progresso</button>
+  </div>
+</section>
+
+<!-- ====================== CAP 1 ====================== -->
+<section class="chapter" id="cap1" data-title="Mentalidade e Posicionamento">
+  <div class="hero">
+    <span class="bignum">01</span>
+    <div class="kicker">Capítulo 1</div>
+    <h1><span class="gold-t">Mentalidade e</span><br>Posicionamento</h1>
+    <p class="lead">Sair do medo de estragar o carro do cliente e passar a agir com critério técnico, transparência e confiança — mesmo estando no começo.</p>
+    <div class="meta"><span class="chip">⏱ 15 min de leitura</span><span class="chip">Base de tudo</span></div>
+  </div>
+
+  <h2><span class="num">1.1</span> O medo de estragar é um sinal útil</h2>
+  <p>Quase todo iniciante vive o mesmo conflito: precisa de clientes para ganhar experiência, mas tem medo de errar justamente no carro de quem confiou nele. Esse medo costuma levar a dois extremos igualmente ruins: <strong>paralisar</strong> (não oferece o serviço, não responde mensagem, adia) ou <strong>negar o risco</strong> (aceita qualquer amassado para provar que consegue).</p>
+  <p>O caminho profissional é o do meio: tratar o medo como um <strong>alerta de critério</strong>. Se algo te deixa inseguro, isso é informação. A pergunta certa não é “será que eu tenho coragem?”, e sim <strong>“este serviço está dentro do que eu domino hoje?”</strong>.</p>
+
+  <h3>O filtro das 3 perguntas</h3>
+  <p>Antes de aceitar qualquer serviço, responda mentalmente:</p>
+  <ol class="l">
+    <li><strong>Eu consigo explicar, em voz alta, o que vou fazer e qual é o risco?</strong> Se você não consegue explicar, ainda não entendeu o serviço.</li>
+    <li><strong>Se o resultado ficar 80% do ideal, o cliente e eu aceitamos isso?</strong> Se só o resultado perfeito é aceitável, o serviço está acima do seu nível ou o alinhamento de expectativa está fraco.</li>
+    <li><strong>Se eu parar no meio, o carro fica pior do que estava?</strong> Em serviços bem escolhidos, parar com segurança deve ser sempre possível.</li>
+  </ol>
+  <p>Três “sim” seguros: pode aceitar. Qualquer “não” ou “talvez”: renegocie, adie ou indique outro profissional. Isso não é fraqueza; é <strong>gestão de risco</strong>.</p>
+
+  <div class="callout">
+    <div class="ct">Princípio central</div>
+    <p>Você controla o risco pela <strong>seleção do serviço</strong>, não pela coragem. Um iniciante que escolhe bem os amassados tem menos problemas do que um experiente que aceita tudo.</p>
+  </div>
+
+  <h2><span class="num">1.2</span> Como se posicionar mesmo começando</h2>
+  <p>Posicionamento não é fingir ser o que você ainda não é. É <strong>comunicar com clareza o que você faz bem e como trabalha</strong>. Um cliente comum não consegue avaliar sua técnica por dentro; ele avalia sua <strong>postura</strong>: como você fala, se explica, se olha o carro com atenção, se é claro no preço e no que pode ou não ser corrigido.</p>
+
+  <div class="grid3">
+    <div class="card yellow"><h4>Autoridade</h4><p>Vem da clareza, não da idade de profissão. Fale com vocabulário simples, mostre que sabe avaliar (vinco, tinta, borda) e explique por que cada decisão foi tomada.</p></div>
+    <div class="card yellow"><h4>Transparência</h4><p>Diga o que é possível, o que é improvável e o que você não faz. Avisar antes do serviço protege a relação; descobrir depois destrói.</p></div>
+    <div class="card yellow"><h4>Confiança</h4><p>Nasce de processo visível: vistoria com o cliente, fotos antes e depois, orçamento fechado, entrega conferida junto.</p></div>
+  </div>
+
+  <h3>O que dizer (e o que não dizer) sobre sua experiência</h3>
+  <ul class="l">
+    <li><strong>Nunca invente tempo de experiência ou número de carros.</strong> Se o cliente perguntar e a verdade for “estou começando”, use um enquadramento honesto e forte (veja o script abaixo).</li>
+    <li><strong>Fale do método, não do currículo.</strong> “Eu avalio o amassado primeiro e só aceito se tiver boa chance de resultado” transmite mais segurança do que “faço isso há anos”.</li>
+    <li><strong>Mostre evidência.</strong> Treinamento feito, fotos de peças de treino, certificados, depoimentos de quem você atendeu. Use o que for real.</li>
+    <li><strong>Defina seu escopo.</strong> Quem diz “faço de tudo” parece inseguro. Quem diz “faço amassados de granizo e batidas leves em portas e capôs, com avaliação antes” parece especialista.</li>
+  </ul>
+
+  <div class="script"><div class="script-h"><span>Quando perguntam “há quanto tempo você faz?”<em>PRESENCIAL / WHATSAPP</em></span><button class="copy">Copiar</button></div>
+<pre>Estou no início da minha atuação com martelinho de ouro, e justamente por isso eu sou bem criterioso: antes de aceitar qualquer serviço eu avalio o amassado com você, explico o que dá para esperar e só faço quando vejo boa chance de um resultado bonito. Se eu achar que não é o caso, eu falo na hora e te indico outra alternativa. Fotografo antes e depois para você acompanhar tudo.</pre></div>
+
+  <h2><span class="num">1.3</span> Os erros clássicos que queimam o iniciante</h2>
+  <p>A maior parte dos problemas dos primeiros meses se repete. Conhecê-los antecipadamente é a forma mais barata de aprender.</p>
+  <div class="tw"><table>
+    <thead><tr><th>Erro clássico</th><th>Por que queima</th><th>Como evitar</th></tr></thead>
+    <tbody>
+      <tr><td><b>Aceitar qualquer amassado</b> para “pegar experiência”</td><td>O primeiro serviço complicado vira reclamação pública e prejuízo.</td><td>Use a matriz do Capítulo 2. Treine em serviços de baixo risco antes de subir de nível.</td></tr>
+      <tr><td><b>Prometer resultado perfeito</b></td><td>Qualquer detalhe residual vira “você prometeu”.</td><td>Alinhe expectativa antes: fale em “melhora significativa” e em limites do material.</td></tr>
+      <tr><td><b>Cobrar muito barato</b> para ganhar cliente</td><td>Você trabalha no prejuízo, atrai cliente que só olha preço e não consegue subir depois.</td><td>Defina um piso de preço (Capítulo 3) e dê vantagem por condição, não por desconto seco.</td></tr>
+      <tr><td><b>Não vistoriar com o cliente</b></td><td>Riscos e danos pré-existentes passam a ser “culpa sua”.</td><td>Vistoria e fotos antes de qualquer ferramenta, com o cliente presente.</td></tr>
+      <tr><td><b>Ignorar a tinta</b> (trincada, repintada, desgastada)</td><td>Tinta trinca ou solta e o dano parece causado por você.</td><td>Inspecione sob boa luz, avise antes e recuse ou ajuste o escopo quando houver risco.</td></tr>
+      <tr><td><b>Forçar o amassado</b> “só mais um pouquinho”</td><td>Esticamento do metal, ponto alto e marca de ferramenta: erro quase impossível de desfazer.</td><td>Trabalhe com paciência, em passos pequenos, e pare quando o risco superar o ganho.</td></tr>
+      <tr><td><b>Esconder o problema</b> depois que acontece</td><td>Transforma um erro corrigível em quebra de confiança.</td><td>Comunique imediatamente, proponha solução e assuma sua parte com maturidade.</td></tr>
+      <tr><td><b>Sumir depois de entregar</b></td><td>Perde indicação, recompra e avaliação.</td><td>Faça acompanhamento em 48 h e peça feedback (Capítulo 5).</td></tr>
+      <tr><td><b>Trabalhar sem registro</b></td><td>Sem foto, sem histórico e sem prova do seu trabalho.</td><td>Registre sempre: antes, durante (quando fizer sentido) e depois.</td></tr>
+    </tbody></table></div>
+
+  <div class="callout ok">
+    <div class="ct">Mentalidade de longo prazo</div>
+    <p>Os primeiros 10 clientes não existem para você ficar rico; existem para formar <strong>prova social, repertório técnico e confiança</strong>. Seu objetivo no início é ter 10 serviços bem feitos, bem documentados e bem avaliados.</p>
+  </div>
+
+  <div class="checks">
+    <div class="ch">Checklist de ação do Capítulo 1</div>
+    <label class="chk"><input type="checkbox"><span>Escrevi com minhas palavras meu filtro de 3 perguntas e deixei salvo no celular.</span></label>
+    <label class="chk"><input type="checkbox"><span>Defini meu escopo inicial: quais tipos de serviço eu faço e quais eu não faço ainda.</span></label>
+    <label class="chk"><input type="checkbox"><span>Ensaiei em voz alta a resposta honesta para “há quanto tempo você faz?”.</span></label>
+    <label class="chk"><input type="checkbox"><span>Listei 3 erros da tabela que eu tenho mais tendência a cometer e como vou evitá-los.</span></label>
+    <label class="chk"><input type="checkbox"><span>Separei evidências reais que posso mostrar (treinamentos, fotos de prática, certificados).</span></label>
+  </div>
+  <div class="cdone"><label class="chk"><input type="checkbox"><span><strong>Li o Capítulo 1 por completo e entendi a lógica de risco e posicionamento.</strong></span></label></div>
+  <div class="pager"><button class="btn s" data-go="inicio">← Início</button><button class="btn p" data-go="cap2">Capítulo 2 →</button></div>
+</section>
+
+<!-- ====================== CAP 2 ====================== -->
+<section class="chapter" id="cap2" data-title="Seleção dos Primeiros Serviços">
+  <div class="hero">
+    <span class="bignum">02</span>
+    <div class="kicker">Capítulo 2</div>
+    <h1><span class="gold-t">Seleção Cirúrgica</span><br>dos Primeiros Serviços</h1>
+    <p class="lead">Como avaliar um amassado antes de aceitar, o que pegar no início, o que recusar ou adiar com elegância e como alinhar expectativas antes de encostar a ferramenta no carro.</p>
+    <div class="meta"><span class="chip">⏱ 18 min de leitura</span><span class="chip">Reduz 80% do risco</span></div>
+  </div>
+
+  <h2><span class="num">2.1</span> Os 6 critérios de avaliação</h2>
+  <p>Avalie cada amassado sempre na mesma ordem. Isso cria hábito, evita esquecimentos e transmite profissionalismo. Faça com <strong>boa iluminação</strong> (luz natural indireta ou lâmpada com linhas de reflexo) e com o carro limpo na área analisada.</p>
+
+  <div class="grid2">
+    <div class="card"><h4>1 · Acesso</h4><p>É possível chegar por trás da chapa? Painéis duplos (com reforço interno, como em muitas portas, capôs com nervuras e tetos) e peças com acesso restrito aumentam muito a dificuldade. Quanto melhor o acesso, menor o risco e o tempo.</p></div>
+    <div class="card"><h4>2 · Vinco</h4><p>O amassado é arredondado e suave ou tem dobra marcada? Amassados com vinco afiado exigem muito mais técnica. O início deve ser dominado por amassados <strong>suaves, rasos e sem dobra</strong>.</p></div>
+    <div class="card"><h4>3 · Tinta</h4><p>Há trincas, lascas, repintura anterior, massa, tinta fosca ou envelhecida? Tinta comprometida pode soltar ou trincar durante o trabalho. Avise antes e, se o risco for alto, não aceite.</p></div>
+    <div class="card"><h4>4 · Borda e coluna</h4><p>Amassados em bordas, dobras estruturais, colunas e áreas reforçadas têm metal mais rígido e menos tolerante. São serviços para quando você já tiver bastante repertório.</p></div>
+    <div class="card"><h4>5 · Material</h4><p>Aço, alumínio e chapas de alta resistência se comportam de forma diferente. Alumínio, por exemplo, tem menos “memória” e é menos tolerante a erro. Descubra o material da peça antes de aceitar.</p></div>
+    <div class="card"><h4>6 · Tamanho, profundidade e histórico</h4><p>Quanto maior e mais profundo, maior a chance de esticamento do metal. Verifique se já houve conserto, massa ou outro profissional mexendo ali antes.</p></div>
+  </div>
+
+  <h3>Roteiro de inspeção em 2 minutos</h3>
+  <ol class="l">
+    <li>Peça para <strong>lavar ou limpar</strong> a região (poeira e cera escondem trincas).</li>
+    <li>Observe o amassado de <strong>vários ângulos</strong>, mudando a posição da luz e dos reflexos.</li>
+    <li>Passe a mão (ou a ponta dos dedos com luva fina) para sentir se há <strong>pontos altos, vincos ou texturas</strong> sob a tinta.</li>
+    <li>Procure <strong>trincas, microlascas, ondulações e diferenças de brilho</strong> que indiquem repintura.</li>
+    <li>Confirme o <strong>acesso</strong> pelo lado interno (forro de porta, capô, tampa).</li>
+    <li>Fotografe tudo com o cliente presente e registre o que já existia antes.</li>
+  </ol>
+
+  <div class="callout no">
+    <div class="ct">Sinal vermelho universal</div>
+    <p>Se, durante a avaliação, você sentir qualquer dúvida relevante em <strong>tinta, material ou acesso</strong>, o caminho seguro é recusar, adiar ou limitar o escopo. Um “não” bem dado hoje vale mais que um “sim” arriscado.</p>
+  </div>
+
+  <h2><span class="num">2.2</span> Matriz: pegar, ter cautela ou recusar</h2>
+  <p>Use esta matriz como régua nos seus primeiros serviços. Ela é conservadora de propósito: no início, o ganho de confiança e prova social vale mais do que serviços de alto risco.</p>
+
+  <div class="grid3">
+    <div class="card green"><h4>✓ Pegar no início</h4>
+      <ul><li>Amassados pequenos, rasos e arredondados</li><li>Superfícies planas com bom acesso</li><li>Tinta original, íntegra e sem trincas</li><li>Sem vinco e longe de bordas</li><li>Poucos amassados em sequência (como granizo leve) em peças de acesso fácil</li><li>Veículo do dia a dia, cliente colaborativo</li></ul></div>
+    <div class="card yellow"><h4>⚠ Pegar com cautela</h4>
+      <ul><li>Amassados médios com leve vinco</li><li>Amassados perto de bordas, mas não nelas</li><li>Acesso razoável com necessidade de planejamento</li><li>Peças de alumínio (só quando já tiver repertório)</li><li>Granizo em volume maior</li></ul>
+      <p style="margin-top:8px"><em>Condição:</em> alinhamento forte de expectativa, preço com prêmio de risco e idealmente supervisão ou segunda opinião.</p></div>
+    <div class="card red"><h4>✕ Recusar ou adiar</h4>
+      <ul><li>Tinta trincada, soltando, repintada com massa</li><li>Vincos agudos, dobras estruturais e colunas</li><li>Bordas de painéis e áreas reforçadas</li><li>Amassados profundos com metal visivelmente esticado</li><li>Painéis sem acesso por trás</li><li>Carro de alto valor ou de colecionador</li><li>Cliente que exige perfeição absoluta</li></ul></div>
+  </div>
+
+  <div class="tw"><table>
+    <thead><tr><th>Situação</th><th>Decisão</th><th>Como justificar ao cliente</th></tr></thead>
+    <tbody>
+      <tr><td>Amassado pequeno, raso, tinta boa</td><td><span class="tag g">Aceitar</span></td><td>“Esse tipo tem ótima chance de resultado, vou explicar como será.”</td></tr>
+      <tr><td>Amassado médio com acesso fácil e sem vinco</td><td><span class="tag g">Aceitar</span></td><td>“Dá para melhorar bastante. Vou te mostrar o antes e depois.”</td></tr>
+      <tr><td>Leve vinco em área plana</td><td><span class="tag y">Cautela</span></td><td>“Vai melhorar bastante, mas pode ficar uma marca leve no vinco. Aceita assim?”</td></tr>
+      <tr><td>Próximo a borda</td><td><span class="tag y">Cautela / adiar</span></td><td>“Região mais rígida. Prefiro avaliar com calma antes de te dar um prazo.”</td></tr>
+      <tr><td>Tinta com trinca ou repintura</td><td><span class="tag r">Recusar</span></td><td>“A tinta pode soltar com o trabalho e eu não quero te causar um problema novo.”</td></tr>
+      <tr><td>Vinco profundo ou coluna</td><td><span class="tag r">Recusar / indicar</span></td><td>“Esse caso pede um profissional mais experiente. Posso te indicar com segurança.”</td></tr>
+      <tr><td>Painel sem acesso</td><td><span class="tag r">Recusar</span></td><td>“Sem acesso, o risco de dano supera o benefício. Prefiro ser sincero.”</td></tr>
+    </tbody></table></div>
+
+  <h2><span class="num">2.3</span> Como recusar ou adiar com elegância</h2>
+  <p>Recusar bem fortalece sua autoridade. O cliente percebe que você não é do tipo que “aceita tudo por dinheiro”. Siga a estrutura: <strong>reconheça o problema → explique o risco → ofereça alternativa → mantenha a porta aberta</strong>.</p>
+
+  <div class="script"><div class="script-h"><span>Recusa elegante<em>PRESENCIAL / WHATSAPP</em></span><button class="copy">Copiar</button></div>
+<pre>Olhei com calma o seu carro e quero ser sincero com você: esse amassado, do jeito que está (tinta já com sinais de repintura/vinco marcado/acesso difícil), tem um risco maior de eu não entregar o resultado que você merece. Prefiro não aceitar esse serviço a te causar um problema novo.
+
+Se você quiser, posso te indicar alguém com mais experiência nesse tipo de caso. E se tiver outros amassados menores, eu fico à disposição para avaliar.</pre></div>
+
+  <div class="script"><div class="script-h"><span>Adiar sem perder o cliente<em>WHATSAPP</em></span><button class="copy">Copiar</button></div>
+<pre>Obrigado pela confiança! Analisei as fotos e quero fazer esse serviço com o cuidado que ele merece. Para isso, preciso ver o carro pessoalmente e com boa luz antes de te passar valor e prazo. Podemos marcar uns 15 minutos para essa avaliação? Sem compromisso.</pre></div>
+
+  <h2><span class="num">2.4</span> Alinhando expectativa antes de encostar no carro</h2>
+  <p>A maior parte das reclamações não vem de erro técnico, e sim de <strong>expectativa desalinhada</strong>. O cliente imagina “zero marca” e você sabe que o resultado realista é “melhora muito significativa”. Se isso não foi dito antes, o problema é seu.</p>
+
+  <h3>Os 5 pontos que você precisa deixar claros</h3>
+  <ol class="l">
+    <li><strong>Resultado esperado:</strong> use a escala “melhora significativa / praticamente imperceptível / pode restar marca leve”. Nunca “100% perfeito”.</li>
+    <li><strong>Limites do serviço:</strong> o que a técnica corrige e o que não corrige (tinta danificada, arranhões, metal esticado).</li>
+    <li><strong>Riscos reais:</strong> tinta pode trincar se já estiver comprometida; um ponto alto pode precisar de nova passada.</li>
+    <li><strong>Preço fechado e prazo:</strong> o que está incluso e o que mudaria o valor.</li>
+    <li><strong>Pré-existentes:</strong> riscos, trincas e danos que já existiam, registrados em foto e por escrito.</li>
+  </ol>
+
+  <div class="script"><div class="script-h"><span>Termo de ciência simples<em>ENVIAR POR WHATSAPP / PAPEL</em></span><button class="copy">Copiar</button></div>
+<pre>CIÊNCIA DE SERVIÇO — MARTELINHO DE OURO
+
+Cliente: [nome]       Veículo: [modelo/placa]       Data: [dd/mm/aaaa]
+
+Peça(s) a reparar: [ex.: porta dianteira direita]
+
+Declaro que:
+1) Foi feita vistoria com fotos antes do serviço, incluindo danos pré-existentes (riscos, trincas, repinturas).
+2) O reparo busca a melhor melhora possível do amassado, sem garantia de resultado 100% perfeito, pois ele depende do material, da profundidade e da condição da tinta.
+3) Foi explicado que, em tinta já comprometida (trincada, repintada ou envelhecida), pode haver trinca ou desprendimento durante o reparo.
+4) O valor combinado é R$ [valor], para o escopo acima.
+
+Cliente: ____________________     Técnico: ____________________</pre></div>
+
+  <div class="callout">
+    <div class="ct">Dica de campo</div>
+    <p>Mesmo que o cliente diga “não precisa de papel, confio em você”, mande o texto por WhatsApp e peça um “ok” escrito. Ficou registrado, ficou protegido.</p>
+  </div>
+
+  <div class="checks">
+    <div class="ch">Checklist de ação do Capítulo 2</div>
+    <label class="chk"><input type="checkbox"><span>Decorei os 6 critérios de avaliação (acesso, vinco, tinta, borda/coluna, material, tamanho/histórico).</span></label>
+    <label class="chk"><input type="checkbox"><span>Montei meu kit de inspeção: lanterna ou lâmpada de reflexo, luvas finas, celular carregado, flanela limpa.</span></label>
+    <label class="chk"><input type="checkbox"><span>Escrevi minha própria lista de “serviços que eu aceito” e “serviços que eu recuso ainda”.</span></label>
+    <label class="chk"><input type="checkbox"><span>Salvei os scripts de recusa e adiamento no celular.</span></label>
+    <label class="chk"><input type="checkbox"><span>Personalizei o termo de ciência com meus dados e deixei pronto para enviar.</span></label>
+  </div>
+  <div class="cdone"><label class="chk"><input type="checkbox"><span><strong>Li o Capítulo 2 por completo e sei avaliar um amassado antes de aceitar.</strong></span></label></div>
+  <div class="pager"><button class="btn s" data-go="cap1">← Capítulo 1</button><button class="btn p" data-go="cap3">Capítulo 3 →</button></div>
+</section>
+
+<!-- ====================== CAP 3 ====================== -->
+<section class="chapter" id="cap3" data-title="Precificação Lucrativa">
+  <div class="hero">
+    <span class="bignum">03</span>
+    <div class="kicker">Capítulo 3</div>
+    <h1><span class="gold-t">Precificação</span><br>Lucrativa</h1>
+    <p class="lead">Como calcular um valor justo, apresentar o orçamento com segurança e responder às objeções mais comuns sem se desvalorizar nem perder o cliente.</p>
+    <div class="meta"><span class="chip">⏱ 20 min de leitura</span><span class="chip">Scripts de objeção</span></div>
+  </div>
+
+  <h2><span class="num">3.1</span> A lógica do preço justo</h2>
+  <p>Preço não é “quanto o mercado cobra”. É a soma de <strong>quatro componentes</strong>: o seu tempo, a complexidade do serviço, o risco assumido e a margem para o negócio crescer. O mercado serve como referência, nunca como o único critério.</p>
+
+  <div class="grid2">
+    <div class="card"><h4>Tempo</h4><p>Quantas horas reais o serviço consome, incluindo vistoria, preparação, execução, acabamento e conversa com o cliente. Inclua o deslocamento.</p></div>
+    <div class="card"><h4>Complexidade</h4><p>Acesso, vinco, tamanho, quantidade de amassados e tipo de peça. Quanto mais complexo, mais caro por hora e mais tempo total.</p></div>
+    <div class="card"><h4>Risco</h4><p>Tinta frágil, material delicado, cliente exigente. Risco maior pede prêmio maior, ou recusa. Nunca absorva risco de graça.</p></div>
+    <div class="card"><h4>Margem</h4><p>Cobre ferramentas, desgaste, consumíveis, impostos, prejuízos eventuais e sobra para investir. Sem margem, você trabalha, mas não constrói negócio.</p></div>
+  </div>
+
+  <h3>Fórmula base (ajuste à sua realidade)</h3>
+  <div class="callout">
+    <div class="ct">Preço = (Horas × Valor da hora-alvo) + Custos diretos + Prêmio de risco</div>
+    <p>Depois, confira se o resultado cobre sua <strong>meta mensal</strong> e fica acima do seu <strong>piso de preço</strong>.</p>
+  </div>
+
+  <p><strong>Exemplo ilustrativo</strong> (os números abaixo são apenas para mostrar o raciocínio; use os seus):</p>
+  <div class="tw"><table>
+    <thead><tr><th>Item</th><th>Como pensar</th><th>Exemplo</th></tr></thead>
+    <tbody>
+      <tr><td><b>Horas</b></td><td>Tempo total realista (não só o de “martelar”)</td><td>2 h</td></tr>
+      <tr><td><b>Valor da hora-alvo</b></td><td>Quanto você precisa ganhar por hora para viver e reinvestir</td><td>R$ 80/h</td></tr>
+      <tr><td><b>Custos diretos</b></td><td>Deslocamento, consumíveis, desgaste de ferramenta</td><td>R$ 30</td></tr>
+      <tr><td><b>Prêmio de risco</b></td><td>0% a 30% conforme a complexidade</td><td>+10%</td></tr>
+      <tr><td><b>Total</b></td><td>(2 × 80) + 30 = 190 → +10% = 209</td><td><b>≈ R$ 210</b></td></tr>
+    </tbody></table></div>
+
+  <h3>Como definir seu valor da hora-alvo</h3>
+  <ol class="l">
+    <li>Some seus custos mensais de vida e de negócio (transporte, ferramentas, celular, impostos, reserva).</li>
+    <li>Defina quantas horas por mês você realmente consegue <strong>faturar</strong> (não conte horas de prospecção e deslocamento como se fossem trabalho cobrável).</li>
+    <li>Divida o valor necessário pelas horas faturáveis. Esse é o seu <strong>piso</strong>. A hora-alvo deve ficar acima dele.</li>
+  </ol>
+
+  <div class="callout no">
+    <div class="ct">Cuidado com a armadilha do iniciante</div>
+    <p>“Estou começando, então vou cobrar metade.” Isso cria dois problemas: você atrai cliente que só olha preço e depois não consegue subir sem perder todo mundo. Dê vantagem ao cliente de outras formas (veja 3.3), mas <strong>não abaixe o piso</strong>.</p>
+  </div>
+
+  <h2><span class="num">3.2</span> Faixas de preço e como apresentar o orçamento</h2>
+  <p>Trabalhar com <strong>faixas por complexidade</strong> evita improviso e dá segurança. Você define três níveis; cada serviço entra em um deles após a avaliação.</p>
+
+  <div class="tw"><table>
+    <thead><tr><th>Faixa</th><th>Perfil do serviço</th><th>Referência de preço</th></tr></thead>
+    <tbody>
+      <tr><td><span class="tag g">Simples</span></td><td>Amassado pequeno, raso, boa tinta, bom acesso</td><td>Base (1×)</td></tr>
+      <tr><td><span class="tag y">Intermediário</span></td><td>Médio, leve vinco ou acesso razoável, poucos amassados</td><td>Entre 1,5× e 2× a base</td></tr>
+      <tr><td><span class="tag r">Complexo</span></td><td>Grande, com vinco, borda ou volume alto (granizo)</td><td>2× a 3× a base, ou recusar no início</td></tr>
+    </tbody></table></div>
+  <p class="mute">Defina sua “base” a partir da fórmula do item 3.1. Revise a tabela a cada 5 a 10 serviços, com base em tempo real gasto e margem real obtida.</p>
+
+  <h3>Estrutura de um bom orçamento</h3>
+  <ol class="l">
+    <li><strong>Diagnóstico em linguagem simples:</strong> o que você viu e o que dá para esperar.</li>
+    <li><strong>Preço fechado e claro:</strong> um número, não uma faixa vaga.</li>
+    <li><strong>Prazo realista:</strong> com folga de segurança.</li>
+    <li><strong>Escopo e limites:</strong> o que está incluso, o que não está.</li>
+    <li><strong>Alternativa comparativa:</strong> o que seria necessário em funilaria e pintura, sem exagerar nem inventar números.</li>
+    <li><strong>Próximo passo claro:</strong> data para agendar.</li>
+  </ol>
+
+  <h3>Como falar o preço com segurança</h3>
+  <ul class="l">
+    <li><strong>Diga o valor e fique em silêncio.</strong> Quem se apressa a justificar parece inseguro.</li>
+    <li><strong>Fale o preço no final do raciocínio,</strong> depois de mostrar o valor: preservar a pintura original, rapidez, não perder o valor de revenda.</li>
+    <li><strong>Evite pedir desculpas pelo preço.</strong> Frases como “é que eu estou começando…” enfraquecem sua posição.</li>
+    <li><strong>Mostre o contraste:</strong> repintura costuma custar mais caro, levar mais dias e deixar histórico de reparo na peça. Use essa comparação com bom senso e sem inventar valores.</li>
+  </ul>
+
+  <div class="script"><div class="script-h"><span>Apresentando o orçamento<em>WHATSAPP</em></span><button class="copy">Copiar</button></div>
+<pre>Olá, [nome]! Avaliei o seu [veículo] e aqui vai o orçamento:
+
+Serviço: reparo do amassado em [peça] pelo método de martelinho de ouro (sem pintura e sem massa, preservando a tinta original).
+Resultado esperado: melhora bastante significativa, quase imperceptível; se algo ficar, será mínimo, e já avisei os limites na avaliação.
+Valor: R$ [valor] (fechado, já com tudo incluso).
+Prazo: [tempo estimado] no mesmo dia / [data].
+
+Para comparação: o reparo tradicional costuma exigir massa e pintura, leva mais dias e deixa histórico de reparo na peça.
+
+Posso reservar [dia/horário] para você? Tenho [x] vagas nesta semana.</pre></div>
+
+  <h2><span class="num">3.3</span> Respondendo às objeções sem se desvalorizar</h2>
+  <p>Objeção não é rejeição; é pedido de mais informação ou de mais segurança. Responda sempre nessa ordem: <strong>validar → esclarecer o valor → propor um próximo passo</strong>. Nunca responda baixando o preço de imediato.</p>
+
+  <div class="script"><div class="script-h"><span>“Tá caro”<em>OBJEÇÃO</em></span><button class="copy">Copiar</button></div>
+<pre>Entendo, é importante olhar o valor com cuidado mesmo. Esse preço considera o trabalho feito sem pintura e sem massa, preservando a tinta original do seu carro, e o tempo e o cuidado que o serviço pede. Quando comparado com funilaria e pintura, costuma sair bem mais em conta e fica pronto mais rápido. Se fizer sentido para você, posso ver uma forma de encaixar o serviço de acordo com a prioridade dos amassados. O que está pesando mais para você?</pre></div>
+
+  <div class="script"><div class="script-h"><span>“Consigo mais barato em outro lugar”<em>OBJEÇÃO</em></span><button class="copy">Copiar</button></div>
+<pre>Pode ser que consiga mesmo, e vale a pena comparar. Só sugiro comparar três coisas: se avaliam o carro antes de dar o preço, se explicam o risco e o resultado esperado, e se registram o antes e o depois. Eu trabalho com isso para você ter segurança. Se encontrar algo que cubra tudo isso, ótimo; e se quiser, estou à disposição para fechar comigo.</pre></div>
+
+  <div class="script"><div class="script-h"><span>“Faz por X?” (valor abaixo do seu piso)<em>OBJEÇÃO</em></span><button class="copy">Copiar</button></div>
+<pre>Esse valor eu não consigo, porque abaixo disso eu teria que apressar o serviço ou abrir mão de algum cuidado, e eu não faço isso com carro de cliente. O que posso fazer é: [fechar dois amassados juntos com condição melhor / agendar para um dia mais tranquilo / começar pelo amassado mais visível]. Qual dessas opções funciona melhor para você?</pre></div>
+
+  <div class="script"><div class="script-h"><span>“Vou pensar”<em>OBJEÇÃO</em></span><button class="copy">Copiar</button></div>
+<pre>Claro, sem pressa. Só para eu te ajudar a decidir: o que ficou como ponto de dúvida, valor, prazo ou resultado esperado? Se eu puder esclarecer, melhor. Vou deixar uma vaga reservada até [dia] e depois te chamo para saber o que decidiu.</pre></div>
+
+  <div class="script"><div class="script-h"><span>“Faz de graça que eu divulgo para você”<em>OBJEÇÃO</em></span><button class="copy">Copiar</button></div>
+<pre>Agradeço a lembrança, mas eu não consigo fazer de graça: o tempo e o material são reais. O que eu posso fazer é uma condição especial para a primeira indicação que vier por você e, se você ficar satisfeito, fico muito grato com uma avaliação e uma foto do resultado.</pre></div>
+
+  <h3>Regras de desconto para quem está começando</h3>
+  <ul class="l">
+    <li><strong>Nunca dê desconto seco.</strong> Troque por algo: pacote de 2+ amassados, agendamento flexível, permissão para postar antes e depois, indicação confirmada.</li>
+    <li><strong>Defina seu piso antes da conversa</strong> e anote no celular. Negociar sem piso é negociar no escuro.</li>
+    <li><strong>Reserve uma “cota de portfólio”:</strong> por exemplo, 2 ou 3 serviços com condição especial em troca de fotos, depoimento e indicação. Diga isso ao cliente com clareza.</li>
+    <li><strong>Desconto sempre com prazo.</strong> “Vale até sexta” evita que o cliente fique negociando por semanas.</li>
+  </ul>
+
+  <div class="callout ok">
+    <div class="ct">O que sustenta seu preço</div>
+    <p>Cliente paga bem por <strong>segurança, clareza e resultado</strong>. Se você é metódico na vistoria, honesto nos limites e organizado na entrega, o preço deixa de ser o centro da conversa.</p>
+  </div>
+
+  <div class="checks">
+    <div class="ch">Checklist de ação do Capítulo 3</div>
+    <label class="chk"><input type="checkbox"><span>Calculei meu valor da hora-alvo e meu piso de preço, e deixei anotados no celular.</span></label>
+    <label class="chk"><input type="checkbox"><span>Montei minhas 3 faixas de preço (simples, intermediário, complexo) com valores base.</span></label>
+    <label class="chk"><input type="checkbox"><span>Treinei em voz alta a frase do preço e o silêncio depois dela.</span></label>
+    <label class="chk"><input type="checkbox"><span>Salvei o modelo de orçamento e os 5 scripts de objeção.</span></label>
+    <label class="chk"><input type="checkbox"><span>Defini minha “cota de portfólio” (quantos serviços com condição especial e em troca de quê).</span></label>
+  </div>
+  <div class="cdone"><label class="chk"><input type="checkbox"><span><strong>Li o Capítulo 3 por completo e sei precificar e negociar sem me desvalorizar.</strong></span></label></div>
+  <div class="pager"><button class="btn s" data-go="cap2">← Capítulo 2</button><button class="btn p" data-go="cap4">Capítulo 4 →</button></div>
+</section>
+
+<!-- ====================== CAP 4 ====================== -->
+<section class="chapter" id="cap4" data-title="Prospecção e Primeiros Clientes">
+  <div class="hero">
+    <span class="bignum">04</span>
+    <div class="kicker">Capítulo 4</div>
+    <h1><span class="gold-t">Prospecção Ativa</span><br>e Primeiros Clientes</h1>
+    <p class="lead">Um plano concreto para buscar os primeiros atendimentos: rede próxima, vizinhança, grupos locais, indicações e parcerias estratégicas, com scripts prontos para copiar com 1 clique.</p>
+    <div class="meta"><span class="chip">⏱ 25 min de leitura</span><span class="chip">8 scripts prontos</span></div>
+  </div>
+
+  <h2><span class="num">4.1</span> A lógica da prospecção no começo</h2>
+  <p>No início, você não precisa de anúncio pago nem de milhares de seguidores. Precisa de <strong>conversas reais com pessoas certas</strong>. A ordem correta é: primeiro quem já confia em você (rede próxima), depois quem está perto (vizinhança e grupos locais) e, em paralelo, quem tem fluxo constante de carros (parceiros).</p>
+
+  <div class="tw"><table>
+    <thead><tr><th>Canal</th><th>Velocidade</th><th>Custo</th><th>Melhor para</th></tr></thead>
+    <tbody>
+      <tr><td><b>Rede próxima</b> (família, amigos, colegas)</td><td>Muito rápida</td><td>Zero</td><td>Primeiros serviços e prova social inicial</td></tr>
+      <tr><td><b>Vizinhança e condomínios</b></td><td>Rápida</td><td>Baixo</td><td>Volume pequeno e constante</td></tr>
+      <tr><td><b>Grupos locais</b> (bairro, cidade, compra e venda)</td><td>Média</td><td>Zero</td><td>Visibilidade e orçamentos</td></tr>
+      <tr><td><b>Parcerias</b> (lojas, lava-rápidos, funilarias, frotas)</td><td>Média a lenta</td><td>Baixo</td><td>Fluxo recorrente e mais estável</td></tr>
+      <tr><td><b>Indicações</b></td><td>Cresce com o tempo</td><td>Zero</td><td>Clientes de melhor qualidade e menor objeção</td></tr>
+    </tbody></table></div>
+
+  <div class="callout">
+    <div class="ct">Meta diária de prospecção</div>
+    <p>Combine uma meta realista e <strong>cumpra todos os dias</strong>: por exemplo, <strong>10 contatos qualificados por dia</strong> (mensagens personalizadas, visitas ou ligações). A consistência vence a intensidade.</p>
+  </div>
+
+  <h2><span class="num">4.2</span> Rede próxima: seus primeiros 5 clientes</h2>
+  <p>Faça uma lista de <strong>50 pessoas</strong> que conhecem você e que têm carro ou conhecem quem tenha. Não precisa ser um cliente em potencial direto; basta alguém que possa <strong>indicar</strong>. Mande mensagem individual, nunca disparo em massa.</p>
+
+  <div class="script"><div class="script-h"><span>Rede próxima — mensagem pessoal<em>WHATSAPP</em></span><button class="copy">Copiar</button></div>
+<pre>Oi, [nome]! Tudo bem? Estou começando a atender com martelinho de ouro (conserto de amassados sem pintura e sem massa). Estou fazendo meus primeiros serviços com atenção total e condição especial de lançamento para quem me indicar ou me der um feedback depois.
+
+Você ou alguém que você conhece tem algum amassado de porta, capô, paralama ou granizo que incomode? Posso avaliar sem compromisso e te dizer sinceramente se vale a pena fazer. 🙂</pre></div>
+
+  <h2><span class="num">4.3</span> Vizinhança e grupos locais</h2>
+  <p>Grupos de bairro, de moradores, de condomínio e de compra e venda local são excelentes, desde que você respeite as regras de cada grupo. Antes de postar, <strong>leia as regras</strong> e peça autorização aos administradores quando necessário. Poste com foto real (de preferência de um treino ou de um serviço autorizado) e texto simples.</p>
+
+  <div class="script"><div class="script-h"><span>Post para grupo de bairro / condomínio<em>FACEBOOK / WHATSAPP</em></span><button class="copy">Copiar</button></div>
+<pre>Olá, pessoal do [bairro/condomínio]! Sou o [seu nome], moro aqui por perto e faço reparo de amassados em carro pela técnica de martelinho de ouro: sem massa, sem pintura e preservando a tinta original.
+
+Estou com poucas vagas para avaliação gratuita nesta semana. Se tiver algum amassado de estacionamento, porta de carro ou granizo, me chama no WhatsApp [seu número] que eu olho com calma e te passo um valor sincero. Se não for caso para martelinho, eu te falo na hora.</pre></div>
+
+  <h3>Onde dar uma volta presencial</h3>
+  <ul class="l">
+    <li>Estacionamentos de condomínios, academias e comércios do seu bairro (peça autorização antes de abordar clientes).</li>
+    <li>Pontos de apoio como oficinas mecânicas, auto elétricas e lojas de acessórios, que têm contato com muitos donos de carro.</li>
+    <li>Eventos locais de carros, encontros e feiras, com cartão e fotos de antes e depois.</li>
+  </ul>
+
+  <h2><span class="num">4.4</span> Parcerias estratégicas</h2>
+  <p>Parceiros resolvem o seu maior problema (<strong>achar carros com amassado</strong>) e você resolve o problema deles (<strong>entregar carros melhores e mais rápido</strong>). O segredo é abordar com uma proposta clara, simples e de baixo risco para eles.</p>
+
+  <div class="grid2">
+    <div class="card"><h4>Lojas de multimarcas</h4><p>Vivem de aparência e giro rápido. Um amassado leve derruba o valor percebido do carro. Seu argumento: <strong>entrega rápida, sem tintas, custo menor que funilaria</strong> e sem tirar o carro da vitrine por dias. Ofereça começar com um carro de teste.</p></div>
+    <div class="card"><h4>Lava-rápidos e estéticas</h4><p>Têm contato diário com donos de carro e veem os amassados antes de todo mundo. Proponha <strong>indicação com comissão ou troca de serviço</strong> e deixe cartões e fotos de antes e depois no balcão.</p></div>
+    <div class="card"><h4>Funilarias e oficinas</h4><p>Eles não perdem cliente para você: muitos amassados pequenos não compensam para quem pinta. Proponha ser o <strong>parceiro de pequenos reparos</strong> que eles encaminham, com comissão ou preço de parceiro.</p></div>
+    <div class="card"><h4>Frotas pequenas</h4><p>Escolas de direção, pequenas transportadoras, empresas de entrega, clínicas e locadoras. Valorizam <strong>previsibilidade e agilidade</strong>. Ofereça avaliação gratuita da frota e condição para múltiplos serviços.</p></div>
+  </div>
+
+  <h3>Modelos de parceria simples</h3>
+  <ul class="l">
+    <li><strong>Comissão por indicação:</strong> percentual ou valor fixo combinado, pago após o serviço concluído.</li>
+    <li><strong>Preço de parceiro:</strong> valor diferenciado para volume ou recorrência, sem baixar seu piso.</li>
+    <li><strong>Serviço-teste:</strong> um carro ou um amassado para demonstrar qualidade, sem compromisso.</li>
+    <li><strong>Mini-pacote para estética:</strong> o lava-rápido oferece “limpeza + reparo de amassado” e você faz a parte do reparo.</li>
+  </ul>
+
+  <div class="script"><div class="script-h"><span>Abordagem presencial a lojista<em>PRESENCIAL</em></span><button class="copy">Copiar</button></div>
+<pre>Bom dia, tudo bem? Meu nome é [seu nome], eu trabalho com martelinho de ouro, que é o reparo de amassados sem pintura e sem massa. Estou conhecendo as lojas da região porque percebi que muitos carros em estoque têm pequenos amassados que desvalorizam a aparência.
+
+Eu queria propor um teste simples: o senhor(a) escolhe um carro com um amassado leve e eu faço uma avaliação gratuita. Se fizer sentido, a gente fecha o serviço com preço de parceiro. Posso deixar meu cartão e algumas fotos de trabalhos? E qual seria o melhor horário para eu voltar?</pre></div>
+
+  <div class="script"><div class="script-h"><span>Abordagem a lava-rápido / estética<em>PRESENCIAL / WHATSAPP</em></span><button class="copy">Copiar</button></div>
+<pre>Oi, [nome]! Sou o [seu nome], faço martelinho de ouro aqui na região. Vi que vocês atendem muitos carros por dia e imagino que vez ou outra apareça cliente com algum amassado.
+
+Minha proposta: quando isso acontecer, vocês me indicam e, a cada serviço fechado, eu repasso [comissão combinada] para vocês. Sem custo, sem compromisso. Posso deixar alguns cartões e fotos de antes e depois no balcão? Se quiser, faço uma demonstração em algum carro de vocês para conhecerem meu trabalho.</pre></div>
+
+  <div class="script"><div class="script-h"><span>Proposta a pequenas frotas<em>WHATSAPP / E-MAIL</em></span><button class="copy">Copiar</button></div>
+<pre>Olá, [nome]! Meu nome é [seu nome] e trabalho com martelinho de ouro, que repara amassados mantendo a pintura original e em geral em menos tempo do que a funilaria.
+
+Para quem tem veículos rodando todos os dias, isso significa menos tempo parado e menos custo com pintura. Posso fazer uma avaliação gratuita dos veículos da empresa e indicar quais amassados valem o reparo? Se fizer sentido, montamos uma condição para atender vários veículos de forma organizada.</pre></div>
+
+  <h2><span class="num">4.5</span> Follow-up: onde a maioria desiste cedo demais</h2>
+  <p>Grande parte dos fechamentos acontece <strong>depois</strong> do primeiro contato. Organize um follow-up simples: <strong>D+2</strong> (lembrete leve), <strong>D+7</strong> (valor agregado) e um encerramento educado. Mais do que isso começa a incomodar.</p>
+
+  <div class="script"><div class="script-h"><span>Follow-up D+2 (depois do orçamento)<em>WHATSAPP</em></span><button class="copy">Copiar</button></div>
+<pre>Oi, [nome]! Passando só para saber se conseguiu olhar o orçamento do [serviço]. Se tiver qualquer dúvida sobre prazo ou resultado esperado, me fala que eu explico com calma. Ainda tenho horário na [dia]. 🙂</pre></div>
+
+  <div class="script"><div class="script-h"><span>Follow-up D+7 (com valor agregado)<em>WHATSAPP</em></span><button class="copy">Copiar</button></div>
+<pre>Oi, [nome]! Tudo bem? Lembrei de você porque fiz um serviço parecido com o do seu carro esta semana e ficou bem legal. Posso te mandar o antes e depois? Se ainda fizer sentido resolver o seu amassado, eu consigo encaixar na [dia]. Se não for mais prioridade agora, sem problema, fico à disposição.</pre></div>
+
+  <h3>Controle simples de prospecção</h3>
+  <p>Use uma planilha (ou o bloco de notas do celular) com estas colunas. Sem registro, você esquece contatos quentes e perde fechamento.</p>
+  <div class="tw"><table>
+    <thead><tr><th>Nome</th><th>Canal</th><th>Data do contato</th><th>Status</th><th>Próximo passo</th><th>Data do próximo passo</th></tr></thead>
+    <tbody>
+      <tr><td>Ex.: Loja Alfa</td><td>Presencial</td><td>03/12</td><td>Interessado</td><td>Voltar com fotos</td><td>06/12</td></tr>
+      <tr><td>Ex.: Carlos (vizinho)</td><td>WhatsApp</td><td>03/12</td><td>Orçamento enviado</td><td>Follow-up D+2</td><td>05/12</td></tr>
+    </tbody></table></div>
+
+  <div class="callout no">
+    <div class="ct">Boas práticas e limites</div>
+    <ul class="l" style="margin:6px 0 0">
+      <li>Não envie mensagens em massa para desconhecidos; personalize e use contatos que façam sentido.</li>
+      <li>Respeite quem disser “não” ou pedir para parar de receber mensagens.</li>
+      <li>Só publique foto de carro de cliente com autorização, e sem expor placa ou dados pessoais.</li>
+      <li>Não faça promessas que você não consegue cumprir só para fechar parceria.</li>
+    </ul>
+  </div>
+
+  <div class="checks">
+    <div class="ch">Checklist de ação do Capítulo 4</div>
+    <label class="chk"><input type="checkbox"><span>Fiz a lista de 50 contatos da rede próxima.</span></label>
+    <label class="chk"><input type="checkbox"><span>Enviei a mensagem pessoal para, no mínimo, 20 pessoas da lista.</span></label>
+    <label class="chk"><input type="checkbox"><span>Postei (com autorização) em pelo menos 2 grupos locais.</span></label>
+    <label class="chk"><input type="checkbox"><span>Fiz uma lista de 10 parceiros potenciais (lojas, lava-rápidos, funilarias, frotas) e visitei ou contatei 5.</span></label>
+    <label class="chk"><input type="checkbox"><span>Montei meu controle de prospecção e já registrei os primeiros contatos.</span></label>
+    <label class="chk"><input type="checkbox"><span>Defini a comissão ou o preço de parceiro que posso oferecer sem ferir meu piso.</span></label>
+  </div>
+  <div class="cdone"><label class="chk"><input type="checkbox"><span><strong>Li o Capítulo 4 por completo e já tenho scripts e um plano de prospecção.</strong></span></label></div>
+  <div class="pager"><button class="btn s" data-go="cap3">← Capítulo 3</button><button class="btn p" data-go="cap5">Capítulo 5 →</button></div>
+</section>
+
+<!-- ====================== CAP 5 ====================== -->
+<section class="chapter" id="cap5" data-title="Atendimento, Entrega e Indicações">
+  <div class="hero">
+    <span class="bignum">05</span>
+    <div class="kicker">Capítulo 5</div>
+    <h1><span class="gold-t">Atendimento, Entrega</span><br>e Máquina de Indicações</h1>
+    <p class="lead">O processo antes, durante e depois do serviço, como entregar o carro com efeito “uau” e como pedir indicações e avaliações no momento certo, sem parecer forçado.</p>
+    <div class="meta"><span class="chip">⏱ 18 min de leitura</span><span class="chip">Use no dia do serviço</span></div>
+  </div>
+
+  <h2><span class="num">5.1</span> O serviço começa antes da ferramenta</h2>
+  <p>Um atendimento organizado reduz riscos, evita discussões e transforma o cliente em divulgador. Use os três checklists abaixo em <strong>todos</strong> os serviços, sem exceção. Eles viram hábito em pouco tempo.</p>
+
+  <div class="checks">
+    <div class="ch">ANTES do serviço</div>
+    <label class="chk"><input type="checkbox"><span>Confirmei data, horário e local com o cliente (e avisei se me atrasar).</span></label>
+    <label class="chk"><input type="checkbox"><span>Fiz a vistoria com o cliente presente, sob boa luz e com o carro limpo.</span></label>
+    <label class="chk"><input type="checkbox"><span>Fotografei todos os ângulos, com e sem foco no amassado, e registrei danos pré-existentes.</span></label>
+    <label class="chk"><input type="checkbox"><span>Reavaliei acesso, tinta e material. Se algo mudou, renegociei ou recusei antes de começar.</span></label>
+    <label class="chk"><input type="checkbox"><span>Reafirmei o preço, o prazo e o resultado esperado, e obtive o “ok” do termo de ciência.</span></label>
+    <label class="chk"><input type="checkbox"><span>Protegi o carro e a área de trabalho (mantas, fita, tapetes) e removi objetos pessoais do local.</span></label>
+    <label class="chk"><input type="checkbox"><span>Organizei ferramentas, iluminação e apoio para trabalhar sem pressa.</span></label>
+  </div>
+
+  <div class="checks">
+    <div class="ch">DURANTE o serviço</div>
+    <label class="chk"><input type="checkbox"><span>Trabalhei em etapas pequenas, conferindo o resultado com a luz a cada etapa.</span></label>
+    <label class="chk"><input type="checkbox"><span>Parei quando o risco superou o ganho e comuniquei ao cliente com transparência.</span></label>
+    <label class="chk"><input type="checkbox"><span>Evitei improvisar ferramenta ou técnica que eu ainda não domino.</span></label>
+    <label class="chk"><input type="checkbox"><span>Mantive o cliente informado em pontos-chave (sem interromper a concentração a cada minuto).</span></label>
+    <label class="chk"><input type="checkbox"><span>Fiz pausas para reavaliar com olhar descansado antes do acabamento.</span></label>
+    <label class="chk"><input type="checkbox"><span>Tirei fotos de antes e depois do mesmo ângulo e com a mesma luz.</span></label>
+  </div>
+
+  <div class="checks">
+    <div class="ch">DEPOIS do serviço</div>
+    <label class="chk"><input type="checkbox"><span>Fiz a inspeção final sob boa luz, em vários ângulos e com o cliente.</span></label>
+    <label class="chk"><input type="checkbox"><span>Limpei o carro na região trabalhada e deixei o local organizado.</span></label>
+    <label class="chk"><input type="checkbox"><span>Orientei o cliente sobre cuidados e o que esperar nos próximos dias.</span></label>
+    <label class="chk"><input type="checkbox"><span>Recebi o pagamento de forma clara e entreguei comprovante, se necessário.</span></label>
+    <label class="chk"><input type="checkbox"><span>Pedi autorização para usar fotos e depoimento (sem placa e sem dados pessoais).</span></label>
+    <label class="chk"><input type="checkbox"><span>Agendei o contato de acompanhamento para 48 horas depois.</span></label>
+  </div>
+
+  <h2><span class="num">5.2</span> Entregando o carro com efeito “uau”</h2>
+  <p>O momento da entrega é onde o cliente decide se vai te indicar. O efeito “uau” <strong>não depende de truques</strong>; depende de cuidado, de conferência feita junto e de clareza sobre o resultado.</p>
+
+  <h3>Os 5 gestos que marcam</h3>
+  <ol class="l">
+    <li><strong>Mostre o antes e o depois no mesmo ângulo.</strong> O contraste fala por você. Use a foto do início como referência.</li>
+    <li><strong>Conduza a inspeção final.</strong> Peça para o cliente olhar sob a luz, em vários ângulos. Quem confere junto não reclama depois.</li>
+    <li><strong>Entregue o carro limpo</strong> na região trabalhada, sem marcas de dedos, poeira ou resíduos. Detalhe é percebido.</li>
+    <li><strong>Seja honesto sobre qualquer resquício.</strong> Se restar uma marca leve, mostre e relembre o que foi combinado. Honestidade cria credibilidade.</li>
+    <li><strong>Agradeça de forma genuína</strong> e explique que o trabalho dele ajuda você a crescer.</li>
+  </ol>
+
+  <div class="callout ok">
+    <div class="ct">Superar expectativa</div>
+    <p>“Superar expectativa” não é entregar além do possível; é <strong>alinhar bem para que a entrega seja melhor do que ele imaginava</strong>. Combine o resultado de forma realista e entregue com acabamento cuidadoso.</p>
+  </div>
+
+  <h3>Quando o cliente não gostar de algo</h3>
+  <ul class="l">
+    <li><strong>Escute até o fim,</strong> sem interromper nem justificar de imediato.</li>
+    <li><strong>Reveja com ele,</strong> sob a mesma luz, apontando o que foi combinado.</li>
+    <li><strong>Se houver espaço técnico seguro para melhorar,</strong> proponha uma nova etapa.</li>
+    <li><strong>Se o limite for do material ou da tinta,</strong> explique com respeito, mostre os registros e mantenha a postura calma.</li>
+    <li><strong>Nunca discuta.</strong> Tire o ego da conversa: sua reputação vale mais que ter razão.</li>
+  </ul>
+
+  <h2><span class="num">5.3</span> Máquina de indicações</h2>
+  <p>Indicação é o canal mais barato e de melhor qualidade que existe, mas <strong>quase ninguém indica sem ser lembrado</strong>. Seu papel é facilitar e estimular, no momento em que o cliente está mais satisfeito.</p>
+
+  <div class="tw"><table>
+    <thead><tr><th>Momento</th><th>O que fazer</th><th>Por quê</th></tr></thead>
+    <tbody>
+      <tr><td><b>Na entrega</b>, logo após a conferência positiva</td><td>Peça feedback verbal e autorização para fotos</td><td>É o pico de satisfação</td></tr>
+      <tr><td><b>Mesmo dia</b></td><td>Envie o antes e depois e o pedido de avaliação (link direto)</td><td>Facilita e registra a prova social</td></tr>
+      <tr><td><b>48 horas depois</b></td><td>Acompanhe: “ficou tudo certo?” e peça indicação</td><td>Mostra cuidado e reforça lembrança</td></tr>
+      <tr><td><b>30 dias depois</b></td><td>Contato leve: pergunte se conhece alguém com amassado</td><td>Mantém relacionamento sem pressão</td></tr>
+    </tbody></table></div>
+
+  <div class="script"><div class="script-h"><span>Pedido de indicação — na entrega<em>PRESENCIAL</em></span><button class="copy">Copiar</button></div>
+<pre>Fico muito feliz que tenha gostado! Como estou no começo, cada indicação faz muita diferença para mim. Se você lembrar de alguém com algum amassado, me indica? E se puder, posso tirar uma foto do antes e depois (sem a placa) para mostrar o resultado? Fico muito grato!</pre></div>
+
+  <div class="script"><div class="script-h"><span>Pós-serviço + pedido de avaliação<em>WHATSAPP</em></span><button class="copy">Copiar</button></div>
+<pre>Oi, [nome]! Foi um prazer cuidar do seu [veículo]. Segue o antes e o depois ficou bem legal! 😊
+
+Se puder me ajudar, uma avaliação rápida no [link do Google / Instagram] faz muita diferença para quem está começando. E se você conhecer alguém com algum amassado, pode passar meu contato que eu cuido com o mesmo cuidado. Obrigado pela confiança!</pre></div>
+
+  <div class="script"><div class="script-h"><span>Acompanhamento de 48 h<em>WHATSAPP</em></span><button class="copy">Copiar</button></div>
+<pre>Oi, [nome]! Tudo bem? Passando para saber se ficou tudo certo com o reparo do seu [veículo] depois desses dias. Se notar qualquer coisa, me chama que eu vejo com você. E obrigado de novo pela confiança!</pre></div>
+
+  <div class="script"><div class="script-h"><span>Reativação em 30 dias<em>WHATSAPP</em></span><button class="copy">Copiar</button></div>
+<pre>Oi, [nome]! Faz um mês do seu serviço e queria saber se segue tudo certo com o carro. Se aparecer algum amassado novo, ou se você conhecer alguém que precise, me chama que eu faço uma condição especial para você. 🙂</pre></div>
+
+  <h3>Como pedir sem parecer forçado</h3>
+  <ul class="l">
+    <li><strong>Peça depois de entregar valor,</strong> nunca antes.</li>
+    <li><strong>Seja específico:</strong> “Você conhece alguém com amassado?” funciona melhor que “indica aí”.</li>
+    <li><strong>Facilite:</strong> mande o link direto da avaliação e um texto que o cliente possa encaminhar.</li>
+    <li><strong>Agradeça sempre,</strong> mesmo que ele não indique.</li>
+    <li><strong>Considere um agradecimento simbólico</strong> para quem indica (condição especial no próximo serviço, por exemplo), sem transformar em pressão.</li>
+  </ul>
+
+  <div class="checks">
+    <div class="ch">Checklist de ação do Capítulo 5</div>
+    <label class="chk"><input type="checkbox"><span>Imprimi ou salvei os 3 checklists (antes, durante, depois) para usar no dia de cada serviço.</span></label>
+    <label class="chk"><input type="checkbox"><span>Criei meu perfil do Google Meu Negócio ou do Instagram para receber avaliações.</span></label>
+    <label class="chk"><input type="checkbox"><span>Salvei os scripts de pedido de indicação, avaliação e acompanhamento.</span></label>
+    <label class="chk"><input type="checkbox"><span>Organizei uma pasta no celular para fotos de antes e depois (sem placas visíveis).</span></label>
+    <label class="chk"><input type="checkbox"><span>Defini um agradecimento simples para quem me indicar.</span></label>
+  </div>
+  <div class="cdone"><label class="chk"><input type="checkbox"><span><strong>Li o Capítulo 5 por completo e tenho um processo de atendimento e indicações.</strong></span></label></div>
+  <div class="pager"><button class="btn s" data-go="cap4">← Capítulo 4</button><button class="btn p" data-go="cap6">Capítulo 6 →</button></div>
+</section>
+
+<!-- ====================== CAP 6 ====================== -->
+<section class="chapter" id="cap6" data-title="Plano de 14 Dias">
+  <div class="hero">
+    <span class="bignum">06</span>
+    <div class="kicker">Capítulo 6</div>
+    <h1><span class="gold-t">Plano de Execução</span><br>de 14 Dias</h1>
+    <p class="lead">Um cronograma prático e acionável para sair do zero aos primeiros orçamentos e serviços fechados. Marque cada tarefa ao concluir; o progresso fica salvo.</p>
+    <div class="meta"><span class="chip">⏱ 14 dias</span><span class="chip">Metas claras por dia</span></div>
+  </div>
+
+  <div class="callout">
+    <div class="ct">Como usar o plano</div>
+    <p>Cada dia tem uma <strong>meta</strong> e tarefas objetivas. Reserve de <strong>1 a 3 horas por dia</strong>, adaptando à sua rotina. Se perder um dia, retome do ponto onde parou, sem tentar “compensar” dobrando tarefas. O que importa é a consistência.</p>
+  </div>
+  <div class="callout ok">
+    <div class="ct">Metas finais dos 14 dias</div>
+    <p><strong>50 contatos</strong> abordados · <strong>10 parceiros</strong> mapeados e <strong>5</strong> visitados · <strong>5 a 8 orçamentos</strong> enviados · <strong>2 a 4 serviços</strong> fechados · <strong>2+ avaliações</strong> e fotos de antes e depois. Esses números são referência: ajuste à sua cidade e à sua realidade.</p>
+  </div>
+
+  <div class="phase">Fase 1 · Base (Dias 1 a 3)</div>
+  <div class="day"><div class="dn"><small>Dia</small><b>1</b></div><div class="db"><h4>Definições e piso de preço</h4><div class="goal">Meta: ter escopo, piso e faixas definidos</div>
+    <label class="chk"><input type="checkbox"><span>Reler os Capítulos 1, 2 e 3 e anotar 3 decisões que vou aplicar.</span></label>
+    <label class="chk"><input type="checkbox"><span>Definir meu escopo inicial de serviços (o que faço e o que ainda não faço).</span></label>
+    <label class="chk"><input type="checkbox"><span>Calcular hora-alvo, piso e 3 faixas de preço.</span></label></div></div>
+  <div class="day"><div class="dn"><small>Dia</small><b>2</b></div><div class="db"><h4>Kit e material de apoio</h4><div class="goal">Meta: estar pronto para atender e registrar</div>
+    <label class="chk"><input type="checkbox"><span>Montar o kit de inspeção (luz, luvas, flanela, celular carregado).</span></label>
+    <label class="chk"><input type="checkbox"><span>Personalizar o termo de ciência e o modelo de orçamento.</span></label>
+    <label class="chk"><input type="checkbox"><span>Criar a pasta de fotos e o controle de prospecção (planilha ou bloco de notas).</span></label></div></div>
+  <div class="day"><div class="dn"><small>Dia</small><b>3</b></div><div class="db"><h4>Presença mínima online</h4><div class="goal">Meta: ser encontrado e parecer profissional</div>
+    <label class="chk"><input type="checkbox"><span>Ajustar perfil de WhatsApp Business ou Instagram (foto, descrição, horário, região).</span></label>
+    <label class="chk"><input type="checkbox"><span>Criar o perfil no Google Meu Negócio, se possível.</span></label>
+    <label class="chk"><input type="checkbox"><span>Preparar 3 a 5 fotos de qualidade do meu trabalho ou treino (sem placas).</span></label></div></div>
+
+  <div class="phase">Fase 2 · Rede próxima (Dias 4 a 6)</div>
+  <div class="day"><div class="dn"><small>Dia</small><b>4</b></div><div class="db"><h4>Lista de 50 contatos</h4><div class="goal">Meta: lista pronta + 10 mensagens enviadas</div>
+    <label class="chk"><input type="checkbox"><span>Montar a lista de 50 pessoas da rede próxima.</span></label>
+    <label class="chk"><input type="checkbox"><span>Enviar 10 mensagens pessoais (script do Capítulo 4).</span></label>
+    <label class="chk"><input type="checkbox"><span>Registrar todos os contatos no controle.</span></label></div></div>
+  <div class="day"><div class="dn"><small>Dia</small><b>5</b></div><div class="db"><h4>Mais 15 mensagens e avaliações</h4><div class="goal">Meta: 25 contatos acumulados e 1 avaliação agendada</div>
+    <label class="chk"><input type="checkbox"><span>Enviar mais 15 mensagens personalizadas.</span></label>
+    <label class="chk"><input type="checkbox"><span>Responder todas as respostas em até 1 hora (quando possível).</span></label>
+    <label class="chk"><input type="checkbox"><span>Agendar pelo menos 1 avaliação presencial ou por foto.</span></label></div></div>
+  <div class="day"><div class="dn"><small>Dia</small><b>6</b></div><div class="db"><h4>Primeira vistoria e orçamento</h4><div class="goal">Meta: primeiro orçamento enviado</div>
+    <label class="chk"><input type="checkbox"><span>Fazer a vistoria seguindo os 6 critérios do Capítulo 2.</span></label>
+    <label class="chk"><input type="checkbox"><span>Enviar o orçamento no modelo do Capítulo 3.</span></label>
+    <label class="chk"><input type="checkbox"><span>Completar os 50 contatos da rede próxima (mais 25 mensagens).</span></label></div></div>
+
+  <div class="phase">Fase 3 · Vizinhança e parceiros (Dias 7 a 10)</div>
+  <div class="day"><div class="dn"><small>Dia</small><b>7</b></div><div class="db"><h4>Grupos locais</h4><div class="goal">Meta: presença em 2 grupos e 1 orçamento novo</div>
+    <label class="chk"><input type="checkbox"><span>Ler as regras e postar (com autorização) em 2 grupos locais.</span></label>
+    <label class="chk"><input type="checkbox"><span>Fazer o follow-up D+2 dos orçamentos enviados.</span></label>
+    <label class="chk"><input type="checkbox"><span>Responder dúvidas e propostas que surgirem.</span></label></div></div>
+  <div class="day"><div class="dn"><small>Dia</small><b>8</b></div><div class="db"><h4>Mapear parceiros</h4><div class="goal">Meta: lista de 10 parceiros potenciais</div>
+    <label class="chk"><input type="checkbox"><span>Listar 10 lojas, lava-rápidos, funilarias ou frotas na minha região.</span></label>
+    <label class="chk"><input type="checkbox"><span>Definir minha proposta (comissão, preço de parceiro ou serviço-teste).</span></label>
+    <label class="chk"><input type="checkbox"><span>Preparar cartões ou material simples com fotos.</span></label></div></div>
+  <div class="day"><div class="dn"><small>Dia</small><b>9</b></div><div class="db"><h4>Visitas aos parceiros</h4><div class="goal">Meta: 3 visitas realizadas</div>
+    <label class="chk"><input type="checkbox"><span>Visitar 3 parceiros potenciais (script presencial do Capítulo 4).</span></label>
+    <label class="chk"><input type="checkbox"><span>Deixar cartões e propor um serviço-teste.</span></label>
+    <label class="chk"><input type="checkbox"><span>Anotar objeções e ajustar minha abordagem.</span></label></div></div>
+  <div class="day"><div class="dn"><small>Dia</small><b>10</b></div><div class="db"><h4>Mais parceiros e follow-up</h4><div class="goal">Meta: 5 parceiros visitados no total</div>
+    <label class="chk"><input type="checkbox"><span>Visitar ou contatar mais 2 parceiros.</span></label>
+    <label class="chk"><input type="checkbox"><span>Enviar follow-up D+7 para orçamentos sem resposta.</span></label>
+    <label class="chk"><input type="checkbox"><span>Revisar meu controle de prospecção e priorizar os contatos mais quentes.</span></label></div></div>
+
+  <div class="phase">Fase 4 · Fechar e entregar (Dias 11 a 14)</div>
+  <div class="day"><div class="dn"><small>Dia</small><b>11</b></div><div class="db"><h4>Fechamento</h4><div class="goal">Meta: pelo menos 1 serviço agendado</div>
+    <label class="chk"><input type="checkbox"><span>Retomar os contatos mais quentes com data específica de agendamento.</span></label>
+    <label class="chk"><input type="checkbox"><span>Confirmar o serviço e enviar o termo de ciência.</span></label>
+    <label class="chk"><input type="checkbox"><span>Preparar o dia de atendimento com o checklist do Capítulo 5.</span></label></div></div>
+  <div class="day"><div class="dn"><small>Dia</small><b>12</b></div><div class="db"><h4>Primeiro serviço</h4><div class="goal">Meta: serviço entregue com registro completo</div>
+    <label class="chk"><input type="checkbox"><span>Executar o checklist ANTES, DURANTE e DEPOIS.</span></label>
+    <label class="chk"><input type="checkbox"><span>Registrar antes e depois e pedir autorização de uso das fotos.</span></label>
+    <label class="chk"><input type="checkbox"><span>Fazer o pedido de indicação e avaliação.</span></label></div></div>
+  <div class="day"><div class="dn"><small>Dia</small><b>13</b></div><div class="db"><h4>Prova social e acompanhamento</h4><div class="goal">Meta: transformar o 1º serviço em novas oportunidades</div>
+    <label class="chk"><input type="checkbox"><span>Publicar o antes e depois (com autorização, sem placa).</span></label>
+    <label class="chk"><input type="checkbox"><span>Fazer o acompanhamento de 48 h com o cliente.</span></label>
+    <label class="chk"><input type="checkbox"><span>Usar a prova social nos contatos pendentes e em parceiros.</span></label></div></div>
+  <div class="day"><div class="dn"><small>Dia</small><b>14</b></div><div class="db"><h4>Balanço e próximo ciclo</h4><div class="goal">Meta: aprender com os números e planejar os próximos 14 dias</div>
+    <label class="chk"><input type="checkbox"><span>Contar: contatos, orçamentos, serviços fechados, avaliações e indicações.</span></label>
+    <label class="chk"><input type="checkbox"><span>Identificar o canal que mais funcionou e o maior gargalo.</span></label>
+    <label class="chk"><input type="checkbox"><span>Revisar meu piso e minhas faixas de preço com base no tempo real gasto.</span></label>
+    <label class="chk"><input type="checkbox"><span>Definir as metas dos próximos 14 dias.</span></label></div></div>
+
+  <div class="callout ok">
+    <div class="ct">Depois dos 14 dias</div>
+    <p>Repita o ciclo com ajustes: <strong>dobre o que funcionou, corte o que não funcionou</strong> e suba gradualmente o nível dos serviços, sempre pela matriz do Capítulo 2. Em poucos ciclos, indicações e parcerias passam a trazer a maior parte dos seus clientes.</p>
+  </div>
+
+  <div class="cdone"><label class="chk"><input type="checkbox"><span><strong>Concluí o plano de 14 dias e fiz meu balanço.</strong></span></label></div>
+  <div class="pager"><button class="btn s" data-go="cap5">← Capítulo 5</button><a class="btn p" href="index.html" style="text-decoration:none">Voltar à área principal ↩</a></div>
+</section>
+
+  </main>
+</div>
+
+<div class="rbar" id="rbar"></div>
+<div class="bbar" id="bbar">
+  <button type="button" class="bb prev" id="bprev" aria-label="Capítulo anterior">‹</button>
+  <div class="bmid"><b id="bt">Início</b><div class="bpb"><i id="bi"></i></div></div>
+  <button type="button" class="bb next" id="bnext">Próximo ›</button>
+</div>
+
+<footer>MM Academy · Acelerador de Primeiros Clientes · Conteúdo educativo. Resultados dependem de prática, critério e execução.</footer>
+
+<script>
+(function(){
+  var KEY='mma_acelerador_v1', state={};
+  try{state=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){state={}}
+  function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
+
+  var chapters=[].slice.call(document.querySelectorAll('section.chapter'));
+  var nav=document.getElementById('nav'), idx=document.getElementById('idx');
+  var descs={
+    cap1:'Critério técnico, posicionamento honesto e os erros que queimam o iniciante.',
+    cap2:'Como avaliar o amassado, o que pegar, o que recusar e alinhar expectativas.',
+    cap3:'Preço justo, faixas, orçamento e respostas para as objeções.',
+    cap4:'Rede, vizinhança, parcerias e scripts de abordagem e follow-up.',
+    cap5:'Checklists de atendimento, entrega com efeito “uau” e indicações.',
+    cap6:'Cronograma dia a dia para sair do zero aos primeiros serviços.'
+  };
+
+  /* atribui chaves aos checkboxes */
+  chapters.forEach(function(c){
+    [].slice.call(c.querySelectorAll('input[type=checkbox]')).forEach(function(cb,i){
+      var k=c.id+'-'+i; cb.dataset.k=k; cb.checked=!!state[k];
+      cb.addEventListener('change',function(){
+        if(cb.checked) state[k]=1; else delete state[k];
+        save(); update();
+      });
+    });
+  });
+
+  /* navegação */
+  var navBtns={};
+  function addNav(c,label,n){
+    var b=document.createElement('button');
+    b.className='nb'; b.type='button'; b.dataset.go=c.id;
+    b.innerHTML='<span class="n">'+n+'</span><span class="l">'+label+'</span><div class="pb"><i></i></div>';
+    nav.appendChild(b); navBtns[c.id]=b;
+  }
+  chapters.forEach(function(c,i){
+    addNav(c,c.dataset.title,i===0?'★':i);
+    if(i>0){
+      var a=document.createElement('button');
+      a.className='ic'; a.type='button'; a.dataset.go=c.id;
+      a.innerHTML='<span class="pc" data-pc="'+c.id+'">0%</span><div class="k">0'+i+'</div><h4>'+c.dataset.title+'</h4><p>'+descs[c.id]+'</p><div class="pb"><i></i></div>';
+      idx.appendChild(a);
+    }
+  });
+
+  function pct(c){
+    var all=c.querySelectorAll('input[type=checkbox]'); if(!all.length) return 0;
+    var n=0; [].forEach.call(all,function(x){if(x.checked)n++});
+    return Math.round(n/all.length*100);
+  }
+  function update(){
+    var tot=0,done=0;
+    chapters.forEach(function(c){
+      var all=c.querySelectorAll('input[type=checkbox]');
+      tot+=all.length; [].forEach.call(all,function(x){if(x.checked)done++});
+      if(c.id==='inicio') return;
+      var p=pct(c), b=navBtns[c.id];
+      b.querySelector('.pb i').style.width=p+'%';
+      b.classList.toggle('done',p===100);
+      var card=idx.querySelector('[data-go="'+c.id+'"]');
+      if(card){card.querySelector('.pb i').style.width=p+'%';card.querySelector('.pc').textContent=p===100?'✓ 100%':p+'%';card.querySelector('.pc').style.color=p===100?'var(--ok)':''}
+    });
+    var g=tot?Math.round(done/tot*100):0;
+    document.getElementById('gbar').style.width=g+'%';
+    document.getElementById('gpct').textContent=g+'%';
+    if(typeof updateBar==='function')updateBar();
+  }
+
+  function show(id,push){
+    var target=document.getElementById(id)||chapters[0];
+    chapters.forEach(function(c){c.classList.toggle('on',c===target)});
+    Object.keys(navBtns).forEach(function(k){navBtns[k].classList.toggle('active',k===target.id)});
+    if(push!==false){try{history.replaceState(null,'','#'+target.id)}catch(e){location.hash=target.id}}
+    var ab=navBtns[target.id];
+    if(ab&&ab.scrollIntoView&&window.innerWidth<=940){try{ab.scrollIntoView({inline:'center',block:'nearest'})}catch(e){}}
+    window.scrollTo({top:0,behavior:'auto'});
+    document.title=(target.id==='inicio'?'':target.dataset.title+' · ')+'Acelerador de Primeiros Clientes — MM Academy';
+    cur=target.id; updateBar(); setVars(); onScroll();
+  }
+
+  document.addEventListener('click',function(e){
+    var g=e.target.closest('[data-go]');
+    if(g){e.preventDefault();show(g.dataset.go);return}
+    var cp=e.target.closest('button.copy');
+    if(cp){
+      var pre=cp.closest('.script').querySelector('pre'), txt=pre.innerText||pre.textContent;
+      var ok=function(){var t=cp.textContent;cp.textContent='Copiado ✓';cp.classList.add('ok');setTimeout(function(){cp.textContent='Copiar';cp.classList.remove('ok')},1600)};
+      var fb=function(){var ta=document.createElement('textarea');ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');ok()}catch(err){cp.textContent='Selecione e copie'}document.body.removeChild(ta)};
+      if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(ok,fb)}else{fb()}
+    }
+  });
+
+  document.getElementById('reset').addEventListener('click',function(){
+    if(confirm('Tem certeza que deseja apagar todo o seu progresso neste aparelho?')){
+      state={};save();
+      [].forEach.call(document.querySelectorAll('input[type=checkbox]'),function(cb){cb.checked=false});
+      update();
+    }
+  });
+
+  /* ===== estrutura de estudo: seções expansíveis, índice, tabelas em cards, barra inferior ===== */
+  var cur='inicio';
+
+  [].forEach.call(document.querySelectorAll('.tw table'),function(t){
+    var h=[].map.call(t.querySelectorAll('thead th'),function(x){return x.textContent.trim()});
+    [].forEach.call(t.querySelectorAll('tbody tr'),function(r){
+      [].forEach.call(r.children,function(td,i){td.setAttribute('data-label',h[i]||'')});
+    });
+  });
+
+  chapters.forEach(function(c){
+    if(c.id==='inicio') return;
+    var hs=[].slice.call(c.children).filter(function(e){return e.tagName==='H2'});
+    if(!hs.length) return;
+    var items=[], secs=[];
+    hs.forEach(function(h,i){
+      var sec=document.createElement('div'); sec.className='sec'; sec.id=c.id+'-s'+i;
+      var body=document.createElement('div'); body.className='sec-body';
+      h.parentNode.insertBefore(sec,h); sec.appendChild(h); sec.appendChild(body);
+      var n=sec.nextSibling;
+      while(n && !(n.nodeType===1 && (n.tagName==='H2' || n.classList.contains('cdone') ||
+            (n.classList.contains('checks') && n.querySelector('.ch') && /^Checklist de ação/.test(n.querySelector('.ch').textContent))))){
+        var nx=n.nextSibling; body.appendChild(n); n=nx;
+      }
+      var numEl=h.querySelector('.num'), num=numEl?numEl.textContent:'';
+      var tn=[].filter.call(h.childNodes,function(x){return x.nodeType===3 && x.textContent.trim()})[0];
+      var title=tn?tn.textContent.trim():'';
+      if(tn){var sp=document.createElement('span'); sp.className='ttl'; sp.textContent=title; h.replaceChild(sp,tn);}
+      var chev=document.createElement('span'); chev.className='chev'; chev.setAttribute('aria-hidden','true'); h.appendChild(chev);
+      h.setAttribute('role','button'); h.tabIndex=0; h.setAttribute('aria-expanded','true');
+      function tg(){var cl=sec.classList.toggle('closed'); h.setAttribute('aria-expanded',cl?'false':'true'); syncTgl()}
+      h.addEventListener('click',tg);
+      h.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();tg()}});
+      items.push({id:sec.id,num:num,title:title}); secs.push(sec);
+    });
+    var hero=c.querySelector('.hero');
+    var toc=document.createElement('div'); toc.className='toc';
+    toc.innerHTML='<div class="toc-h"><b>Neste capítulo</b><button type="button" class="tgl">Recolher tudo</button></div><ol></ol>';
+    var ol=toc.querySelector('ol');
+    items.forEach(function(it){
+      var li=document.createElement('li');
+      li.innerHTML='<a href="#" data-sec="'+it.id+'"><span>'+it.num+'</span>'+it.title+'</a>';
+      ol.appendChild(li);
+    });
+    hero.parentNode.insertBefore(toc,hero.nextSibling);
+    var tgl=toc.querySelector('.tgl');
+    function syncTgl(){
+      var anyOpen=secs.some(function(s){return !s.classList.contains('closed')});
+      tgl.textContent=anyOpen?'Recolher tudo':'Expandir tudo';
+    }
+    tgl.addEventListener('click',function(){
+      var anyOpen=secs.some(function(s){return !s.classList.contains('closed')});
+      secs.forEach(function(s){
+        s.classList.toggle('closed',anyOpen);
+        s.querySelector('h2').setAttribute('aria-expanded',anyOpen?'false':'true');
+      });
+      syncTgl();
+    });
+  });
+
+  document.addEventListener('click',function(e){
+    var a=e.target.closest('a[data-sec]'); if(!a) return;
+    e.preventDefault();
+    var sec=document.getElementById(a.dataset.sec); if(!sec) return;
+    sec.classList.remove('closed');
+    var h=sec.querySelector('h2'); if(h) h.setAttribute('aria-expanded','true');
+    var tg=sec.closest('.chapter').querySelector('.toc .tgl');
+    if(tg){var ch=sec.closest('.chapter'); var any=[].some.call(ch.querySelectorAll('.sec'),function(s){return !s.classList.contains('closed')}); tg.textContent=any?'Recolher tudo':'Expandir tudo'}
+    sec.scrollIntoView({behavior:'smooth',block:'start'});
+  });
+
+  function setVars(){
+    var top=document.querySelector('.top'), hh=top?top.offsetHeight:61;
+    var mob=window.innerWidth<=940, nh=mob?nav.offsetHeight:0;
+    var r=document.documentElement.style;
+    r.setProperty('--hh',hh+'px'); r.setProperty('--stick',(hh+nh+10)+'px');
+  }
+
+  function updateBar(){
+    var i=chapters.findIndex(function(c){return c.id===cur}); if(i<0) i=0;
+    var c=chapters[i];
+    document.getElementById('bt').textContent=i===0?'Início':'Cap. '+i+' de '+(chapters.length-1)+' · '+c.dataset.title;
+    document.getElementById('bi').style.width=(i===0?0:pct(c))+'%';
+    var p=document.getElementById('bprev'), n=document.getElementById('bnext');
+    p.disabled=(i===0);
+    if(i===chapters.length-1){n.textContent='Concluir';n.dataset.final='1'}
+    else{n.textContent=i===0?'Começar ›':'Próximo ›';delete n.dataset.final}
+  }
+  document.getElementById('bprev').addEventListener('click',function(){
+    var i=chapters.findIndex(function(c){return c.id===cur}); if(i>0) show(chapters[i-1].id);
+  });
+  document.getElementById('bnext').addEventListener('click',function(){
+    var i=chapters.findIndex(function(c){return c.id===cur});
+    if(i<chapters.length-1) show(chapters[i+1].id); else window.location.href='index.html';
+  });
+
+  var rbar=document.getElementById('rbar');
+  function onScroll(){
+    var h=document.documentElement, max=h.scrollHeight-window.innerHeight;
+    rbar.style.width=(max>0?Math.min(100,window.scrollY/max*100):0)+'%';
+  }
+  window.addEventListener('scroll',onScroll,{passive:true});
+  window.addEventListener('resize',function(){setVars();onScroll()});
+  window.addEventListener('load',setVars);
+  if(document.fonts&&document.fonts.ready){document.fonts.ready.then(setVars)}
+
+  window.addEventListener('hashchange',function(){show(location.hash.replace('#',''),false)});
+  update();
+  show(location.hash.replace('#','')||'inicio',false);
+})();
+</script>
+</body>
+</html>
